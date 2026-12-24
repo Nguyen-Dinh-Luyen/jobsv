@@ -30,7 +30,7 @@ export function BackToTop() {
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Lên đầu trang"
       title="Lên đầu trang"
-      className="fixed bottom-20 right-5 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:border-primary-200 hover:text-primary-600"
+      className="fixed bottom-[calc(var(--compare-h,0px)+var(--action-h,0px)+1.25rem)] right-5 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:border-primary-200 hover:text-primary-600"
     >
       <ArrowUp size={18} />
     </button>

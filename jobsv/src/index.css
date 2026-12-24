@@ -16,6 +16,7 @@
 
   body {
     @apply bg-slate-50 text-slate-900 font-sans;
+    padding-bottom: calc(var(--compare-h, 0px) + var(--action-h, 0px));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

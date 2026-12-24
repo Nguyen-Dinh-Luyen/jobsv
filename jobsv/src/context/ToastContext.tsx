@@ -56,7 +56,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <div
-        className="pointer-events-none fixed inset-x-4 bottom-4 z-[60] flex flex-col items-center gap-2 sm:inset-x-auto sm:right-4 sm:items-end"
+        className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--compare-h,0px)+var(--action-h,0px)+1rem)] z-[60] flex flex-col items-center gap-2 sm:inset-x-auto sm:right-4 sm:items-end"
       >
         {toasts.map(t => {
           const { icon: Icon, cls } = STYLE[t.type];

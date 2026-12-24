@@ -31,65 +31,47 @@ export default function JobCard({ job, saved = false, savePending = false, onTog
   }
 
   return (
-    <div className={`card card-interactive group relative flex animate-fade-up gap-4 p-4 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-primary-500 ${
-        job.isHot ? 'border-l-4 border-l-red-400 hover:border-l-red-500' : ''
-      }`}>
+    <div className="card card-interactive group relative flex animate-fade-up gap-3 p-4 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-primary-500 sm:gap-4">
       <CompanyLogo logo={job.logo} name={job.company} size="lg" />
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="line-clamp-2 font-semibold leading-snug text-slate-900 group-hover:text-primary-700">
-              {/* Lớp ::after phủ cả thẻ để giữ vùng bấm, còn bàn phím vẫn đi qua liên kết này */}
-              <Link to={`/jobs/${job.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
-                {job.title}
-              </Link>
-            </h3>
-            <p className="mt-0.5 truncate text-sm text-slate-500">{job.company}</p>
-          </div>
-          <span className="hidden shrink-0 text-sm font-semibold text-primary-700 sm:block">{job.salary}</span>
-        </div>
+        <h3 className="line-clamp-2 text-base font-semibold leading-snug text-slate-900 group-hover:text-primary-700">
+          {/* Lớp ::after phủ cả thẻ để giữ vùng bấm, còn bàn phím vẫn đi qua liên kết này */}
+          <Link to={`/jobs/${job.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+            {job.title}
+          </Link>
+        </h3>
+        <p className="mt-0.5 truncate text-sm text-slate-600">{job.company}</p>
+        <p className="mt-1.5 flex items-center gap-1 text-sm font-semibold text-primary-700">
+          <Banknote size={15} aria-hidden="true" /> {job.salary}
+        </p>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500">
-          <span className="inline-flex items-center gap-1 font-semibold text-primary-700 sm:hidden">
-            <Banknote size={14} /> {job.salary}
-          </span>
+        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
           <span className="inline-flex items-center gap-1">
-            <MapPin size={14} className="text-slate-400" /> {job.location}
+            <MapPin size={15} aria-hidden="true" /> {job.location}
           </span>
-          {posted && (
-            <span className="inline-flex items-center gap-1">
-              <Clock size={14} className="text-slate-400" /> {posted}
+          {deadline ? (
+            <span className={`inline-flex items-center gap-1 ${deadline.level === 'soon' ? 'font-medium text-red-700' : ''}`}>
+              <CalendarClock size={15} aria-hidden="true" /> {deadline.text}
             </span>
-          )}
-          {deadline && (
-            <span
-              className={`inline-flex items-center gap-1 ${
-                deadline.level === 'expired'
-                  ? 'text-slate-400'
-                  : deadline.level === 'soon'
-                    ? 'font-medium text-red-600'
-                    : ''
-              }`}
-            >
-              <CalendarClock size={14} className={deadline.level === 'soon' ? '' : 'text-slate-400'} /> {deadline.text}
-            </span>
+          ) : (
+            posted && (
+              <span className="inline-flex items-center gap-1">
+                <Clock size={15} aria-hidden="true" /> {posted}
+              </span>
+            )
           )}
         </div>
 
-        <div className="mt-3 flex items-center gap-2">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+        <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+          <div className="flex min-w-[11rem] flex-1 flex-wrap items-center gap-1.5">
             <Badge tone={JOB_TYPE_TONE[job.type] ?? 'neutral'}>{job.type}</Badge>
-            {job.isHot && <Badge tone="danger">Tuyển gấp</Badge>}
-            {job.isNew && <Badge tone="success">Mới</Badge>}
-            {job.isReference && (
+            {job.isReference ? (
               <Badge>{job.sourceSite ? `Tin từ ${SITE_LABEL[job.sourceSite] ?? job.sourceSite}` : 'Tin tham khảo'}</Badge>
+            ) : (
+              <Badge tone="primary">Ứng tuyển trên JobsV</Badge>
             )}
-            {job.tags.slice(0, 3).map(tag => (
-              <span key={tag} className="hidden rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600 md:inline">
-                {tag}
-              </span>
-            ))}
+            {job.isHot ? <Badge tone="danger">Tuyển gấp</Badge> : job.isNew && <Badge tone="success">Mới</Badge>}
           </div>
           {/* Tin tham khảo không nhận hồ sơ trên JobsV nên không có nút Ứng tuyển */}
           {!job.isReference && (
@@ -103,10 +85,10 @@ export default function JobCard({ job, saved = false, savePending = false, onTog
             title={comparing ? 'Bỏ khỏi so sánh' : 'Thêm vào so sánh'}
             aria-label={`So sánh: ${job.title}`}
             aria-pressed={comparing}
-            className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border ${
+            className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${
               comparing
                 ? 'border-primary-200 bg-primary-50 text-primary-600'
-                : 'border-slate-200 bg-white text-slate-400 hover:border-primary-200 hover:text-primary-600'
+                : 'border-slate-200 bg-white text-slate-500 hover:border-primary-200 hover:text-primary-600'
             }`}
           >
             <GitCompare size={16} />
@@ -119,10 +101,10 @@ export default function JobCard({ job, saved = false, savePending = false, onTog
               title={saved ? 'Bỏ lưu' : 'Lưu việc làm'}
               aria-label={`${saved ? 'Bỏ lưu' : 'Lưu'}: ${job.title}`}
               aria-pressed={saved}
-              className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border disabled:opacity-50 ${
+              className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border disabled:opacity-50 ${
                 saved
                   ? 'border-primary-200 bg-primary-50 text-primary-600'
-                  : 'border-slate-200 bg-white text-slate-400 hover:border-primary-200 hover:text-primary-600'
+                  : 'border-slate-200 bg-white text-slate-500 hover:border-primary-200 hover:text-primary-600'
               }`}
             >
               <Heart size={16} fill={saved ? 'currentColor' : 'none'} />
@@ -131,9 +113,9 @@ export default function JobCard({ job, saved = false, savePending = false, onTog
         </div>
 
         {job.matchPercent !== undefined && (
-          <div className="mt-3 rounded-md border border-primary-100 bg-gradient-to-r from-primary-50 to-white p-3">
+          <div className="mt-3 border-t border-slate-100 pt-3">
             <MatchScore percent={job.matchPercent} />
-            {job.matchReason && <p className="mt-2 text-xs text-slate-600">{job.matchReason}</p>}
+            {job.matchReason && <p className="mt-2 text-sm text-slate-600">{job.matchReason}</p>}
           </div>
         )}
       </div>
@@ -144,7 +126,7 @@ export default function JobCard({ job, saved = false, savePending = false, onTog
 export function JobCardSkeleton() {
   return (
     <div className="card flex gap-4 p-4">
-      <Skeleton className="h-16 w-16 rounded-md" />
+      <Skeleton className="h-12 w-12 rounded-md sm:h-16 sm:w-16" />
       <div className="flex-1 space-y-2.5">
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-3.5 w-1/3" />

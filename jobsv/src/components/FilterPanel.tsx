@@ -58,7 +58,7 @@ function FilterGroup({
             >
               {o.label}
               {count !== undefined && (
-                <span className={`text-xs ${selected ? 'text-primary-500' : 'text-slate-400'}`}>
+                <span className={`text-xs ${selected ? 'text-primary-700' : 'text-slate-500'}`}>
                   {count.toLocaleString('vi-VN')}
                 </span>
               )}
