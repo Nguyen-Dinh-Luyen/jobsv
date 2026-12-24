@@ -55,7 +55,7 @@ export default function SearchBar({
       onSubmit={handleSubmit}
       className={`flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-2 shadow-soft sm:flex-row sm:items-center sm:gap-0 ${className}`}
     >
-      <label className={`flex flex-1 items-center gap-2 px-3 ${h}`}>
+      <label className={`flex flex-1 items-center gap-2 rounded-md px-3 focus-within:ring-2 focus-within:ring-primary-500 ${h}`}>
         <Search size={18} className="shrink-0 text-slate-400" />
         <span className="sr-only">Từ khóa</span>
         <input
@@ -65,12 +65,12 @@ export default function SearchBar({
           onChange={e => setKeyword(e.target.value)}
           placeholder="Vị trí, kỹ năng hoặc tên công ty"
           list={history.length > 0 ? listId : undefined}
-          className="h-full w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
+          className="h-full w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none"
         />
         <kbd
           aria-hidden="true"
           title="Nhấn / để tìm kiếm nhanh"
-          className="hidden rounded border border-slate-200 bg-slate-50 px-1.5 text-xs text-slate-400 lg:block"
+          className="hidden rounded border border-slate-200 bg-slate-50 px-1.5 text-xs text-slate-500 lg:block"
         >
           /
         </kbd>
@@ -85,7 +85,7 @@ export default function SearchBar({
 
       <span className="hidden h-6 w-px bg-slate-200 sm:block" />
 
-      <label className={`flex items-center gap-2 border-t border-slate-100 px-3 sm:w-52 sm:border-t-0 ${h}`}>
+      <label className={`flex items-center gap-2 border-t border-slate-100 px-3 focus-within:rounded-md focus-within:ring-2 focus-within:ring-primary-500 sm:w-52 sm:border-t-0 ${h}`}>
         <MapPin size={18} className="shrink-0 text-slate-400" />
         <span className="sr-only">Địa điểm</span>
         <select

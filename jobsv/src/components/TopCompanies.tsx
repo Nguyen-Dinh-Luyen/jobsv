@@ -24,7 +24,7 @@ export default function TopCompanies({ companies }: TopCompaniesProps) {
             <span className="mt-3 line-clamp-2 text-sm font-semibold text-slate-900 group-hover:text-primary-700">
               {c.name}
             </span>
-            {c.industry && <span className="mt-0.5 line-clamp-1 text-xs text-slate-500">{c.industry}</span>}
+            {c.industry && <span className="mt-0.5 line-clamp-1 text-xs text-slate-600">{c.industry}</span>}
             {c.openJobs > 0 && (
               <span className="mt-2 text-xs font-medium text-primary-600">{c.openJobs} việc làm</span>
             )}

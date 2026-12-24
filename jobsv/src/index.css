@@ -83,18 +83,6 @@
     @apply transition duration-200 hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-soft-md;
   }
 
-  /* ── Hero trang chủ: nền gradient xanh nhẹ + vòng tròn trang trí ───────── */
-  .hero-bg {
-    @apply relative overflow-hidden border-b border-primary-100
-           bg-gradient-to-br from-primary-100 via-primary-50 to-white;
-  }
-  .hero-bg::before,
-  .hero-bg::after {
-    content: '';
-    @apply pointer-events-none absolute rounded-full bg-primary-300/20 blur-2xl;
-  }
-  .hero-bg::before { @apply -right-16 -top-24 h-72 w-72; }
-  .hero-bg::after  { @apply -bottom-28 left-1/3 h-64 w-64 bg-primary-200/30; }
   .card-title {
     @apply text-base font-semibold text-slate-900;
   }
