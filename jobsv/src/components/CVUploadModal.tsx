@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import Dialog from './ui/Dialog';
 import { useNavigate } from 'react-router-dom';
 import { X, UploadCloud, FileText, CheckCircle2, AlertCircle, Loader2, ArrowRight, MapPin, Banknote, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -6,7 +7,7 @@ import { cvService, type CVItem, type RecommendedJob } from '../services/cvServi
 import { ApiError } from '../services/api';
 import MatchScore from './ui/MatchScore';
 import Button from './ui/Button';
-import { formatDate, formatFileSize } from '../utils/format';
+import { formatDate, formatFileSize, cleanReason } from '../utils/format';
 
 interface CVUploadModalProps {
   isOpen: boolean;
@@ -83,16 +84,6 @@ export default function CVUploadModal({ isOpen, onClose, onSuccess }: CVUploadMo
       loadExistingCVs();
     }
   }, [isOpen, loadExistingCVs]);
-
-  // Đóng bằng phím Escape (trừ khi đang xử lý)
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !analyzing) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [isOpen, analyzing, onClose]);
 
   if (!isOpen) return null;
 
@@ -233,33 +224,13 @@ export default function CVUploadModal({ isOpen, onClose, onSuccess }: CVUploadMo
     }`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div className="fixed inset-0 bg-slate-900/50" onClick={() => !analyzing && onClose()} />
-
-      {/* Modal Card */}
-      <div className="relative z-10 flex max-h-[90vh] w-full max-w-xl animate-fade-in flex-col overflow-hidden rounded-lg bg-white shadow-soft-lg">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
-          <div>
-            <h2 id="cv-modal-title" className="text-lg font-bold text-slate-900">
-              Tìm việc phù hợp với CV
-            </h2>
-            <p className="mt-0.5 text-sm text-slate-500">Hệ thống so sánh nội dung CV với các tin tuyển dụng đang mở.</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={analyzing}
-            className="btn btn-ghost btn-icon -mr-2 -mt-1 h-9 w-9"
-            aria-label="Đóng"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5">
+    <Dialog
+      open
+      onClose={onClose}
+      dismissible={!analyzing}
+      title="Tìm việc phù hợp với CV"
+      description="Hệ thống so sánh nội dung CV với các tin tuyển dụng đang mở."
+    >
           {!isAuthenticated ? (
             <div className="py-6 text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-50 text-primary-600">
@@ -325,7 +296,7 @@ export default function CVUploadModal({ isOpen, onClose, onSuccess }: CVUploadMo
                             </span>
                           </div>
                           {percent !== undefined && <MatchScore percent={percent} variant="compact" className="mt-2.5" />}
-                          {job.match_reason && <p className="mt-1.5 text-xs text-slate-600">{job.match_reason}</p>}
+                          {job.match_reason && <p className="mt-1.5 text-sm text-slate-600">{cleanReason(job.match_reason)}</p>}
                         </button>
                       </li>
                     );
@@ -343,7 +314,7 @@ export default function CVUploadModal({ isOpen, onClose, onSuccess }: CVUploadMo
               <Loader2 size={36} className="mx-auto animate-spin text-primary-600" />
               <h3 className="mt-4 font-semibold text-slate-900">Đang xử lý CV…</h3>
               <p className="mt-1 text-sm text-slate-600">{stepText}</p>
-              <p className="mt-3 text-xs text-slate-400">Lần đầu có thể mất khoảng 10–30 giây do mô hình cần khởi động.</p>
+              <p className="mt-3 text-sm text-slate-500">Lần đầu có thể mất khoảng 10–30 giây do mô hình cần khởi động.</p>
             </div>
           ) : (
             /* Chọn / tải CV */
@@ -377,13 +348,14 @@ export default function CVUploadModal({ isOpen, onClose, onSuccess }: CVUploadMo
                   />
 
                   {!file ? (
-                    <div
+                    <button
+                      type="button"
                       onDragEnter={handleDrag}
                       onDragLeave={handleDrag}
                       onDragOver={handleDrag}
                       onDrop={handleDrop}
                       onClick={() => fileInputRef.current?.click()}
-                      className={`cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
+                      className={`w-full rounded-lg border-2 border-dashed p-8 text-center transition-colors ${
                         dragActive ? 'border-primary-500 bg-primary-50' : 'border-slate-300 hover:border-primary-400 hover:bg-slate-50'
                       }`}
                     >
@@ -391,8 +363,8 @@ export default function CVUploadModal({ isOpen, onClose, onSuccess }: CVUploadMo
                       <p className="mt-3 text-sm font-medium text-slate-700">
                         Kéo thả file CV vào đây hoặc <span className="text-primary-600 underline">chọn file</span>
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">PDF hoặc DOCX, tối đa 10MB</p>
-                    </div>
+                      <p className="mt-1 text-sm text-slate-500">PDF hoặc DOCX, tối đa 10MB</p>
+                    </button>
                   ) : (
                     <div className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-slate-50 p-3.5">
                       <div className="flex min-w-0 items-center gap-3">
@@ -427,7 +399,7 @@ export default function CVUploadModal({ isOpen, onClose, onSuccess }: CVUploadMo
               ) : (
                 <ul className="space-y-2">
                   {existingCVs.map(cv => (
-                    <li key={cv.id} className="flex items-center justify-between gap-3 rounded-md border border-slate-200 p-3.5">
+                    <li key={cv.id} className="flex flex-col gap-3 rounded-md border border-slate-200 p-3.5 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-red-50 text-red-600">
                           <FileText size={18} />
@@ -451,8 +423,6 @@ export default function CVUploadModal({ isOpen, onClose, onSuccess }: CVUploadMo
               )}
             </div>
           )}
-        </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

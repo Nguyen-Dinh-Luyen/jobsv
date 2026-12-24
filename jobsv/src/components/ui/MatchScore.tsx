@@ -23,8 +23,8 @@ export default function MatchScore({ percent, variant = 'full', className = '' }
     <div className={className}>
       {variant === 'full' && (
         <div className="mb-1.5 flex items-baseline justify-between gap-2">
-          <span className={`text-xs font-semibold ${style.text}`}>{MATCH_TIER_LABEL[tier]}</span>
-          <span className={`text-sm font-bold tabular-nums ${style.text}`}>{value}%</span>
+          <span className={`text-sm font-semibold ${style.text}`}>{MATCH_TIER_LABEL[tier]}</span>
+          <span className={`text-base font-bold tabular-nums ${style.text}`}>{value}% phù hợp</span>
         </div>
       )}
       <div className="flex items-center gap-2">
