@@ -1,0 +1,232 @@
+import { useState, useEffect, useRef } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, ChevronDown, LogOut, User, Briefcase, Home, FileSearch, ClipboardList, Building2, Heart, LayoutDashboard } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import Logo from './ui/Logo';
+import Skeleton from './ui/Skeleton';
+import { buttonClass } from './ui/styles';
+
+const navLinks = [
+  { label: 'Trang chủ', href: '/', icon: Home, end: true },
+  { label: 'Việc làm', href: '/jobs', icon: Briefcase, end: false },
+  { label: 'Công ty', href: '/companies', icon: Building2, end: false },
+  { label: 'Gợi ý theo CV', href: '/recommendations', icon: FileSearch, end: false },
+];
+
+// Menu tài khoản (cần đăng nhập)
+const accountLinks = [
+  { label: 'Hồ sơ cá nhân', href: '/profile', icon: User },
+  { label: 'Việc đã lưu', href: '/saved-jobs', icon: Heart },
+  { label: 'Việc đã ứng tuyển', href: '/applications', icon: ClipboardList },
+];
+
+// Menu riêng của nhà tuyển dụng
+const employerLinks = [
+  { label: 'Quản lý tuyển dụng', href: '/employer', icon: LayoutDashboard },
+  { label: 'Hồ sơ công ty', href: '/employer/company', icon: Building2 },
+  { label: 'Tài khoản', href: '/profile', icon: User },
+];
+
+function Avatar({ name, size = 'sm' }: { name: string; size?: 'sm' | 'md' }) {
+  const cls = size === 'sm' ? 'h-8 w-8 text-xs' : 'h-10 w-10 text-sm';
+  return (
+    <span className={`flex shrink-0 items-center justify-center rounded-full bg-primary-600 font-semibold text-white ${cls}`}>
+      {name.trim()[0]?.toUpperCase() ?? '?'}
+    </span>
+  );
+}
+
+export default function Header() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const isEmployer = user?.role === 'employer' || user?.role === 'admin';
+  const menuLinks = isEmployer ? employerLinks : accountLinks;
+
+  // Đổ bóng cho header khi trang đã cuộn xuống
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Chuyển trang thì đóng menu
+  useEffect(() => {
+    setMobileOpen(false);
+    setDropdownOpen(false);
+  }, [location.pathname]);
+
+  // Click ra ngoài thì đóng dropdown
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  function handleLogout() {
+    logout();
+    setDropdownOpen(false);
+    setMobileOpen(false);
+    navigate('/');
+  }
+
+  const navCls = ({ isActive }: { isActive: boolean }) =>
+    `flex h-16 items-center border-b-2 px-3 text-sm font-medium ${
+      isActive ? 'border-primary-600 text-primary-700' : 'border-transparent text-slate-600 hover:text-primary-700'
+    }`;
+
+  return (
+    <header
+      className={`sticky top-0 z-40 border-b border-slate-200 bg-white transition-shadow duration-200 ${
+        scrolled ? 'shadow-soft-md' : ''
+      }`}
+    >
+      <div className="container-page flex h-16 items-center justify-between gap-4">
+        <div className="flex items-center gap-8">
+          <Logo />
+          <nav className="hidden items-stretch gap-1 md:flex">
+            {navLinks.map(({ label, href, end }) => (
+              <NavLink key={href} to={href} end={end} className={navCls}>
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+
+        {/* Desktop: tài khoản */}
+        <div className="hidden items-center gap-2 md:flex">
+          {isLoading ? (
+            <Skeleton className="h-9 w-32 rounded-lg" />
+          ) : isAuthenticated && user ? (
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
+              >
+                <Avatar name={user.name} />
+                <span className="max-w-[8rem] truncate">{user.name}</span>
+                <ChevronDown size={14} className={`text-slate-400 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {dropdownOpen && (
+                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-soft-lg">
+                  <div className="border-b border-slate-100 px-4 py-3">
+                    <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
+                    <p className="truncate text-xs text-slate-500">{user.email}</p>
+                  </div>
+                  {menuLinks.map(({ label, href, icon: Icon }) => (
+                    <Link
+                      key={href}
+                      to={href}
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+                    >
+                      <Icon size={16} className="text-slate-400" /> {label}
+                    </Link>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2.5 border-t border-slate-100 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
+                  >
+                    <LogOut size={16} /> Đăng xuất
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <Link to="/login" className={buttonClass('ghost')}>
+                Đăng nhập
+              </Link>
+              <Link to="/register" className={buttonClass('primary')}>
+                Đăng ký
+              </Link>
+            </>
+          )}
+        </div>
+
+        {/* Mobile toggle */}
+        <button
+          type="button"
+          className="btn btn-ghost btn-icon md:hidden"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label="Menu"
+        >
+          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+
+      {/* Mobile menu */}
+      {mobileOpen && (
+        <div className="border-t border-slate-200 bg-white md:hidden">
+          <nav className="container-page space-y-1 py-3">
+            {navLinks.map(({ label, href, icon: Icon, end }) => (
+              <NavLink
+                key={href}
+                to={href}
+                end={end}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
+                    isActive ? 'bg-primary-50 text-primary-700' : 'text-slate-700 hover:bg-slate-50'
+                  }`
+                }
+              >
+                <Icon size={18} className="text-slate-400" />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="container-page border-t border-slate-100 py-4">
+            {isAuthenticated && user ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <Avatar name={user.name} size="md" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
+                    <p className="truncate text-xs text-slate-500">{user.email}</p>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  {menuLinks.map(({ label, href, icon: Icon }) => (
+                    <NavLink
+                      key={href}
+                      to={href}
+                      className={({ isActive }) =>
+                        `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
+                          isActive ? 'bg-primary-50 text-primary-700' : 'text-slate-700 hover:bg-slate-50'
+                        }`
+                      }
+                    >
+                      <Icon size={18} className="text-slate-400" /> {label}
+                    </NavLink>
+                  ))}
+                </div>
+                <button type="button" onClick={handleLogout} className={buttonClass('danger', 'md', 'w-full')}>
+                  <LogOut size={16} /> Đăng xuất
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Link to="/login" className={buttonClass('secondary')}>
+                  Đăng nhập
+                </Link>
+                <Link to="/register" className={buttonClass('primary')}>
+                  Đăng ký
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

@@ -1,0 +1,41 @@
+# Bí mật
+.env
+.env.*
+!.env.example
+.mcp.json
+.neon/
+
+# Dependency và build
+node_modules/
+dist/
+dist-ssr/
+.venv/
+__pycache__/
+*.pyc
+
+# ML service: cache model, upload, log
+jobsv-ml/models_cache/
+jobsv-ml/.hf_cache/
+jobsv-ml/.pip_cache/
+jobsv-ml/tmp/
+jobsv-ml/uploads/
+jobsv-backend/uploads/
+
+# Log
+*.log
+logs/
+
+# Công cụ cục bộ, báo cáo, bản sao lưu
+.claude/
+jobsv/.github/modernize/
+jobsv-backup-neon-*/
+jobsv-report/
+*.docx
+*.xlsx
+~$*
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store

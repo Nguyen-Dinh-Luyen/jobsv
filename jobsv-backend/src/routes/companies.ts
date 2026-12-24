@@ -1,0 +1,88 @@
+// src/routes/companies.ts
+// Company listing and detail endpoints
+
+import { FastifyInstance, FastifyRequest } from 'fastify';
+import { query, queryOne } from '../db/pool';
+import { openJobSql } from '../db/jobFilters';
+import { authenticate, requireRole } from '../middleware/auth';
+import { Company } from '../types';
+
+export async function companyRoutes(fastify: FastifyInstance) {
+  // GET /companies
+  fastify.get<{ Querystring: { page?: string; keyword?: string } }>(
+    '/',
+    async (request, reply) => {
+      const { page = '1', keyword } = request.query;
+      const limit = 12;
+      const offset = (Math.max(1, parseInt(page, 10) || 1) - 1) * limit;
+
+      const conditions: string[] = [];
+      const params: unknown[] = [];
+
+      if (keyword) {
+        conditions.push(`(name ILIKE $${params.length + 1} OR industry ILIKE $${params.length + 1})`);
+        params.push(`%${keyword}%`);
+      }
+
+      const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+      const companies = await query<Company & { job_count: string }>(
+        `SELECT c.*, COUNT(j.id) as job_count
+         FROM companies c
+         LEFT JOIN jobs j ON c.id = j.company_id AND ${openJobSql()}
+         ${whereClause}
+         GROUP BY c.id
+         ORDER BY c.name ASC
+         LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+        [...params, limit, offset]
+      );
+
+      return reply.send({ success: true, data: companies });
+    }
+  );
+
+  // GET /companies/:id
+  fastify.get<{ Params: { id: string } }>('/:id', async (request, reply) => {
+    const company = await queryOne<Company>(
+      'SELECT * FROM companies WHERE id = $1',
+      [request.params.id]
+    );
+
+    if (!company) {
+      return reply.status(404).send({ success: false, error: 'Company not found' });
+    }
+
+    // Get active jobs for this company
+    const jobs = await query(
+      `SELECT id, title, location, type, experience_level, salary_min, salary_max, tags, is_hot, is_new,
+              source, source_site, deadline, created_at, COUNT(*) OVER()::int AS total_open
+       FROM jobs j WHERE company_id = $1 AND ${openJobSql()}
+       ORDER BY is_hot DESC, created_at DESC
+       LIMIT 50`,
+      [company.id]
+    );
+
+    // jobs chỉ gồm 50 tin đầu, open_jobs là tổng số tin đang tuyển
+    const openJobs = (jobs[0] as { total_open?: number } | undefined)?.total_open ?? 0;
+    return reply.send({ success: true, data: { ...company, open_jobs: openJobs, jobs } });
+  });
+
+  // POST /companies — create (admin only)
+  fastify.post<{ Body: Partial<Company> }>(
+    '/',
+    // Nhà tuyển dụng tạo/sửa công ty của mình qua PUT /employer/company
+    { preHandler: [authenticate, requireRole('admin')] },
+    async (request, reply) => {
+      const { name, description, logo_url, website, location, industry, size, founded_year } = request.body;
+
+      const company = await queryOne<Company>(
+        `INSERT INTO companies (name, description, logo_url, website, location, industry, size, founded_year)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         RETURNING *`,
+        [name, description, logo_url, website, location, industry, size, founded_year]
+      );
+
+      return reply.status(201).send({ success: true, data: company });
+    }
+  );
+}
