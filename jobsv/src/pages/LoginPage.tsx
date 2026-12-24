@@ -97,7 +97,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPwd(v => !v)}
-              className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700"
               aria-label={showPwd ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
             >
               {showPwd ? <EyeOff size={18} /> : <Eye size={18} />}

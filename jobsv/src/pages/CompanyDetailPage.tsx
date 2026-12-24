@@ -92,7 +92,7 @@ export default function CompanyDetailPage() {
         <div className="flex flex-col gap-4 sm:flex-row">
           <CompanyLogo logo={company.logo} name={company.name} size="lg" className="h-20 w-20" />
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-bold text-slate-900">{company.name}</h1>
+            <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{company.name}</h1>
             {company.industry && <p className="mt-0.5 text-sm text-slate-500">{company.industry}</p>}
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-slate-600">
               {info.map(({ icon: Icon, text }) => (

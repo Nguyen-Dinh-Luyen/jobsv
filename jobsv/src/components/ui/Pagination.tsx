@@ -50,7 +50,7 @@ export default function Pagination({ page, totalPages, onChange }: PaginationPro
 
       {pages.map((p, i) =>
         p === 'gap' ? (
-          <span key={`gap-${i}`} className="flex h-9 min-w-6 items-end justify-center pb-1 text-slate-400">
+          <span key={`gap-${i}`} className="flex h-9 min-w-6 items-end justify-center pb-1 text-slate-600">
             …
           </span>
         ) : (

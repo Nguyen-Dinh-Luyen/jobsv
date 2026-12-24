@@ -70,7 +70,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
-                className="-m-1 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="-m-1 rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-600"
                 aria-label="Đóng thông báo"
               >
                 <X size={14} />

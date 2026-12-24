@@ -168,7 +168,7 @@ export default function EmployerJobFormPage() {
         <Link to="/employer" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-primary-700">
           <ChevronLeft size={16} /> Quản lý tuyển dụng
         </Link>
-        <h1 className="text-xl font-bold text-slate-900">{isEdit ? 'Sửa tin tuyển dụng' : 'Đăng tin tuyển dụng'}</h1>
+        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{isEdit ? 'Sửa tin tuyển dụng' : 'Đăng tin tuyển dụng'}</h1>
 
         {loading ? (
           <div className="card mt-5 space-y-4 p-6">
@@ -189,7 +189,7 @@ export default function EmployerJobFormPage() {
               <input id="j-title" className="input" value={form.title} onChange={e => set('title', e.target.value)} placeholder="Lập trình viên ReactJS" />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="j-location" className="label">Địa điểm *</label>
                 <input id="j-location" className="input" value={form.location} onChange={e => set('location', e.target.value)} placeholder="Hà Nội" />
@@ -227,7 +227,7 @@ export default function EmployerJobFormPage() {
             <div>
               <label htmlFor="j-tags" className="label">Kỹ năng / thẻ (cách nhau bằng dấu phẩy)</label>
               <input id="j-tags" className="input" value={form.tags} onChange={e => set('tags', e.target.value)} placeholder="React, TypeScript, Tailwind" />
-              <p className="mt-1 text-xs text-slate-500">Các thẻ này giúp hệ thống gợi ý tin cho đúng ứng viên.</p>
+              <p className="mt-1 text-sm text-slate-500">Các thẻ này giúp hệ thống gợi ý tin cho đúng ứng viên.</p>
             </div>
 
             <div>

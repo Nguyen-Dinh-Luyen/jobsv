@@ -61,7 +61,7 @@ function ProfileSection({
         <span className="text-slate-400">{icon}</span> {title}
       </h3>
       {items.length === 0 ? (
-        <p className="text-sm text-slate-400">{emptyText}</p>
+        <p className="text-sm text-slate-500">{emptyText}</p>
       ) : asChips ? (
         <div className="flex flex-wrap gap-1.5">
           {items.map(s => (
@@ -191,7 +191,7 @@ export default function ProfilePage() {
 
   return (
     <div className="container-page flex-1 py-6">
-      <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         {/* Cột trái: thông tin cá nhân + hoàn thiện hồ sơ */}
         <aside className="space-y-6">
           <div className="card p-5 text-center">
@@ -224,7 +224,7 @@ export default function ProfilePage() {
             </div>
             <ul className="mt-4 space-y-2">
               {checklist.map(c => (
-                <li key={c.label} className={`flex items-center gap-2 text-sm ${c.done ? 'text-slate-700' : 'text-slate-400'}`}>
+                <li key={c.label} className={`flex items-center gap-2 text-sm ${c.done ? 'text-slate-700' : 'text-slate-500'}`}>
                   {c.done ? <CheckCircle2 size={16} className="text-emerald-600" /> : <Circle size={16} />}
                   {c.label}
                 </li>
@@ -239,7 +239,7 @@ export default function ProfilePage() {
             <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h2 className="card-title">Thông tin hồ sơ</h2>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-sm text-slate-500">
                   {primaryCv
                     ? `Tự động trích xuất từ CV chính: ${primaryCv.file_name}`
                     : 'Tải CV lên để hệ thống tự động trích xuất kỹ năng, học vấn và kinh nghiệm.'}
@@ -302,7 +302,7 @@ export default function ProfilePage() {
                                 {cv.is_primary && <Badge tone="primary" icon={<Star size={12} />}>CV chính</Badge>}
                                 <Badge tone={st.tone}>{st.label}</Badge>
                               </div>
-                              <p className="mt-0.5 text-xs text-slate-500">
+                              <p className="mt-0.5 text-sm text-slate-500">
                                 Tải lên {formatDate(cv.created_at)} · {formatFileSize(cv.file_size)}
                               </p>
                             </div>

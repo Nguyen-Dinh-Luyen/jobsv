@@ -142,7 +142,8 @@ export default function RegisterPage() {
             <button
               type="button"
               onClick={() => setShowPwd(!showPwd)}
-              className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+              aria-label={showPwd ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+              className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700"
             >
               {showPwd ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>

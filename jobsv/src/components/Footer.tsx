@@ -63,7 +63,7 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-8 border-t border-slate-100 pt-5 text-xs text-slate-400">
+        <div className="mt-8 border-t border-slate-100 pt-5 text-sm text-slate-500">
           © {CURRENT_YEAR} JOBSV — Đồ án hệ thống tìm kiếm việc làm cho sinh viên.
         </div>
       </div>

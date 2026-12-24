@@ -24,7 +24,7 @@ function ProgressSteps({ app }: { app: ApplicationItem }) {
   const currentIdx = APPLICATION_STEPS.findIndex(s => s.key === app.status);
 
   return (
-    <ol className="grid gap-3 sm:grid-cols-4 sm:gap-0">
+    <ol className="grid grid-cols-1 gap-3 sm:grid-cols-4 sm:gap-0">
       {APPLICATION_STEPS.map((step, i) => {
         const isLast = i === APPLICATION_STEPS.length - 1;
         let state: 'done' | 'current' | 'todo' | 'failed' = 'todo';
@@ -39,7 +39,7 @@ function ProgressSteps({ app }: { app: ApplicationItem }) {
         const dot = {
           done: 'bg-primary-600 text-white border-primary-600',
           current: 'bg-white text-primary-600 border-primary-600',
-          todo: 'bg-white text-slate-300 border-slate-200',
+          todo: 'bg-white text-slate-500 border-slate-300',
           failed: 'bg-red-600 text-white border-red-600',
         }[state];
 
@@ -57,10 +57,10 @@ function ProgressSteps({ app }: { app: ApplicationItem }) {
               {state === 'done' ? <Check size={14} /> : state === 'failed' ? <X size={14} /> : i + 1}
             </span>
             <div className="sm:mt-2">
-              <p className={`text-sm font-medium ${state === 'todo' ? 'text-slate-400' : state === 'failed' ? 'text-red-700' : 'text-slate-900'}`}>
+              <p className={`text-sm font-medium ${state === 'todo' ? 'text-slate-500' : state === 'failed' ? 'text-red-700' : 'text-slate-900'}`}>
                 {label}
               </p>
-              {i === 0 && <p className="text-xs text-slate-500">{formatDate(app.applied_at)}</p>}
+              {i === 0 && <p className="text-sm text-slate-500">{formatDate(app.applied_at)}</p>}
             </div>
           </li>
         );
@@ -83,7 +83,7 @@ function ApplicationRow({ app }: { app: ApplicationItem }) {
               {app.title}
             </Link>
             <p className="truncate text-sm text-slate-500">{app.company_name}</p>
-            <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+            <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
               <span className="inline-flex items-center gap-1"><MapPin size={13} /> {app.location}</span>
               <span className="inline-flex items-center gap-1"><Briefcase size={13} /> {normalizeType(app.type)}</span>
               <span className="inline-flex items-center gap-1">
@@ -97,6 +97,7 @@ function ApplicationRow({ app }: { app: ApplicationItem }) {
           <button
             type="button"
             onClick={() => setOpen(v => !v)}
+            aria-expanded={open}
             className="btn btn-ghost btn-sm"
           >
             Chi tiết <ChevronDown size={14} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -174,6 +175,7 @@ export default function ApplicationsPage() {
               key={t}
               type="button"
               onClick={() => setTab(t)}
+              aria-pressed={on}
               className={`chip shrink-0 ${on ? 'chip-on' : 'chip-off'}`}
             >
               {label}
