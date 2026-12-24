@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { MapPin, Clock, Heart, Banknote, GitCompare, CalendarClock } from 'lucide-react';
 import { useCompare, COMPARE_MAX } from '../hooks/useCompare';
 import { useToast } from '../context/ToastContext';
@@ -20,31 +20,18 @@ interface JobCardProps {
 
 // Thẻ hiển thị một việc làm, bấm vào để xem chi tiết
 export default function JobCard({ job, saved = false, savePending = false, onToggleSave }: JobCardProps) {
-  const navigate = useNavigate();
   const posted = timeAgo(job.postedAt);
   const deadline = deadlineInfo(job.deadline);
   const compare = useCompare();
   const toast = useToast();
   const comparing = compare.has(job.id);
 
-  function handleCompare(e: React.MouseEvent) {
-    e.stopPropagation();
+  function handleCompare() {
     if (!compare.toggle(job.id)) toast.info(`Chỉ so sánh được tối đa ${COMPARE_MAX} tin cùng lúc.`);
   }
 
-  // Nút Ứng tuyển mở trang chi tiết, nơi chọn CV và gửi hồ sơ
-  function handleApply(e: React.MouseEvent) {
-    e.stopPropagation();
-    navigate(`/jobs/${job.id}`);
-  }
-
-  function handleSave(e: React.MouseEvent) {
-    e.stopPropagation(); // không mở trang chi tiết khi bấm nút lưu
-    onToggleSave?.(job.id);
-  }
-
   return (
-    <div onClick={() => navigate(`/jobs/${job.id}`)} className={`card card-interactive group flex animate-fade-up cursor-pointer gap-4 p-4 ${
+    <div className={`card card-interactive group relative flex animate-fade-up gap-4 p-4 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-primary-500 ${
         job.isHot ? 'border-l-4 border-l-red-400 hover:border-l-red-500' : ''
       }`}>
       <CompanyLogo logo={job.logo} name={job.company} size="lg" />
@@ -52,7 +39,12 @@ export default function JobCard({ job, saved = false, savePending = false, onTog
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="line-clamp-2 font-semibold leading-snug text-slate-900 group-hover:text-primary-700">{job.title}</h3>
+            <h3 className="line-clamp-2 font-semibold leading-snug text-slate-900 group-hover:text-primary-700">
+              {/* Lớp ::after phủ cả thẻ để giữ vùng bấm, còn bàn phím vẫn đi qua liên kết này */}
+              <Link to={`/jobs/${job.id}`} className="after:absolute after:inset-0 focus-visible:outline-none">
+                {job.title}
+              </Link>
+            </h3>
             <p className="mt-0.5 truncate text-sm text-slate-500">{job.company}</p>
           </div>
           <span className="hidden shrink-0 text-sm font-semibold text-primary-700 sm:block">{job.salary}</span>
@@ -101,16 +93,17 @@ export default function JobCard({ job, saved = false, savePending = false, onTog
           </div>
           {/* Tin tham khảo không nhận hồ sơ trên JobsV nên không có nút Ứng tuyển */}
           {!job.isReference && (
-            <button type="button" onClick={handleApply} className="btn btn-sm btn-outline shrink-0">
+            <Link to={`/jobs/${job.id}`} className="btn btn-sm btn-outline relative z-10 shrink-0">
               Ứng tuyển
-            </button>
+            </Link>
           )}
           <button
             type="button"
             onClick={handleCompare}
             title={comparing ? 'Bỏ khỏi so sánh' : 'Thêm vào so sánh'}
+            aria-label={`So sánh: ${job.title}`}
             aria-pressed={comparing}
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border ${
+            className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border ${
               comparing
                 ? 'border-primary-200 bg-primary-50 text-primary-600'
                 : 'border-slate-200 bg-white text-slate-400 hover:border-primary-200 hover:text-primary-600'
@@ -121,10 +114,12 @@ export default function JobCard({ job, saved = false, savePending = false, onTog
           {onToggleSave && (
             <button
               type="button"
-              onClick={handleSave}
+              onClick={() => onToggleSave(job.id)}
               disabled={savePending}
               title={saved ? 'Bỏ lưu' : 'Lưu việc làm'}
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border disabled:opacity-50 ${
+              aria-label={`${saved ? 'Bỏ lưu' : 'Lưu'}: ${job.title}`}
+              aria-pressed={saved}
+              className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border disabled:opacity-50 ${
                 saved
                   ? 'border-primary-200 bg-primary-50 text-primary-600'
                   : 'border-slate-200 bg-white text-slate-400 hover:border-primary-200 hover:text-primary-600'

@@ -43,6 +43,7 @@ export default function Pagination({ page, totalPages, onChange }: PaginationPro
         className={`${btn} border-slate-200 bg-white text-slate-600 hover:bg-slate-50`}
         onClick={() => onChange(page - 1)}
         disabled={page <= 1}
+        aria-label="Trang trước"
       >
         <ChevronLeft size={16} />
       </button>
@@ -72,6 +73,7 @@ export default function Pagination({ page, totalPages, onChange }: PaginationPro
         className={`${btn} border-slate-200 bg-white text-slate-600 hover:bg-slate-50`}
         onClick={() => onChange(page + 1)}
         disabled={page >= totalPages}
+        aria-label="Trang sau"
       >
         <ChevronRight size={16} />
       </button>

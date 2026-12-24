@@ -100,12 +100,6 @@ function RecommendationCard({
               </h3>
               <p className="mt-0.5 truncate text-sm text-slate-500">{job.company}</p>
             </div>
-            {percent !== undefined && (
-              <div className="shrink-0 text-right">
-                <p className="text-2xl font-bold leading-none text-slate-900 tabular-nums">{Math.round(percent)}%</p>
-                <p className="mt-1 text-xs text-slate-500">phù hợp</p>
-              </div>
-            )}
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500">

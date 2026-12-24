@@ -29,7 +29,7 @@ export default function HomePage() {
       <HeroSearch totalJobs={totalJobs} />
       <IndustryList />
       <RecentJobs />
-      <div className="container-page grid gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <FeaturedJobs />
         <QuickFilterSidebar />
       </div>

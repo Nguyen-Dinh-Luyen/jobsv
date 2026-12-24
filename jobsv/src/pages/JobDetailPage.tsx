@@ -259,7 +259,7 @@ export default function JobDetailPage() {
         <span className="truncate text-slate-700">{job.title}</span>
       </nav>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           {/* Tổng quan + ứng tuyển */}
           <div className="card p-5 sm:p-6">
@@ -376,6 +376,8 @@ export default function JobDetailPage() {
                 variant={isReference && !sourceUrl ? (isSaved ? 'outline' : 'primary') : isSaved ? 'outline' : 'secondary'}
                 onClick={() => saved.toggle(job.id)}
                 disabled={saved.isPending(job.id)}
+                aria-label={isSaved ? 'Bỏ lưu tin' : 'Lưu tin'}
+                aria-pressed={isSaved}
                 icon={<Heart size={18} fill={isSaved ? 'currentColor' : 'none'} />}
               >
                 {/* Tin tham khảo: nút Lưu tin là hành động chính nên luôn hiện chữ */}
@@ -526,7 +528,7 @@ export default function JobDetailPage() {
       {related.length > 0 && (
         <section className="mt-8">
           <h2 className="section-title">Việc làm tương tự</h2>
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
             {related.map(r => (
               <JobCard key={r.id} job={r} saved={saved.isSaved(r.id)} savePending={saved.isPending(r.id)} onToggleSave={saved.toggle} />
             ))}
