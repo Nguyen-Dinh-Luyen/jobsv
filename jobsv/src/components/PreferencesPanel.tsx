@@ -25,9 +25,11 @@ interface PreferencesPanelProps {
   /** Sở thích ML đã áp dụng ở lần gợi ý gần nhất, dùng để hiện giá trị tự suy ra từ CV */
   applied?: AppliedPreferences;
   onSaved: () => void;
+  /** true: bỏ khung và tiêu đề (khi nơi chứa đã có tiêu đề) */
+  bare?: boolean;
 }
 
-export default function PreferencesPanel({ applied, onSaved }: PreferencesPanelProps) {
+export default function PreferencesPanel({ applied, onSaved, bare = false }: PreferencesPanelProps) {
   const toast = useToast();
   const locationOptions = useLocations().filter(o => o.value !== 'all');
   const [industryOptions, setIndustryOptions] = useState<string[]>([]);
@@ -93,10 +95,12 @@ export default function PreferencesPanel({ applied, onSaved }: PreferencesPanelP
   const chip = (on: boolean) => `chip ${on ? 'chip-on' : 'chip-off'}`;
 
   return (
-    <div className="card space-y-4 p-4">
-      <h2 className="flex items-center gap-2 font-semibold text-slate-900">
-        <SlidersHorizontal size={16} className="text-primary-600" /> Ưu tiên của bạn
-      </h2>
+    <div className={bare ? 'space-y-4' : 'card space-y-4 p-4'}>
+      {!bare && (
+        <h2 className="flex items-center gap-2 font-semibold text-slate-900">
+          <SlidersHorizontal size={16} className="text-primary-600" /> Ưu tiên của bạn
+        </h2>
+      )}
 
       <div>
         <p className="label">Địa điểm</p>
@@ -105,7 +109,7 @@ export default function PreferencesPanel({ applied, onSaved }: PreferencesPanelP
             ? locationOptions
             : locationOptions.filter((o, i) => i < VISIBLE_LOCATIONS || prefs.locations.includes(o.value))
           ).map(o => (
-            <button key={o.value} type="button" onClick={() => toggle('locations', o.value)} className={chip(prefs.locations.includes(o.value))}>
+            <button key={o.value} type="button" aria-pressed={prefs.locations.includes(o.value)} onClick={() => toggle('locations', o.value)} className={chip(prefs.locations.includes(o.value))}>
               {o.value}
             </button>
           ))}
@@ -139,7 +143,7 @@ export default function PreferencesPanel({ applied, onSaved }: PreferencesPanelP
         <p className="label">Ngành nghề</p>
         <div className="flex flex-wrap gap-1.5">
           {industryOptions.map(name => (
-            <button key={name} type="button" onClick={() => toggle('industries', name)} className={chip(prefs.industries.includes(name))}>
+            <button key={name} type="button" aria-pressed={prefs.industries.includes(name)} onClick={() => toggle('industries', name)} className={chip(prefs.industries.includes(name))}>
               {name}
             </button>
           ))}
@@ -155,7 +159,7 @@ export default function PreferencesPanel({ applied, onSaved }: PreferencesPanelP
           {WEIGHT_LABELS.map(([key, label]) => (
             <div key={key}>
               <div className="flex items-baseline justify-between gap-2 text-xs">
-                <label htmlFor={`pref-w-${key}`} className={active[key] ? 'text-slate-700' : 'text-slate-400'}>{label}</label>
+                <label htmlFor={`pref-w-${key}`} className={active[key] ? 'text-slate-700' : 'text-slate-500'}>{label}</label>
                 <span className="tabular-nums text-slate-500">{active[key] ? `${share(key)}%` : 'chưa đặt'}</span>
               </div>
               <input
@@ -171,7 +175,7 @@ export default function PreferencesPanel({ applied, onSaved }: PreferencesPanelP
             </div>
           ))}
         </div>
-        <p className="mt-1 text-xs text-slate-400">Tiêu chí chưa đặt giá trị sẽ không được tính.</p>
+        <p className="mt-1 text-sm text-slate-500">Tiêu chí chưa đặt giá trị sẽ không được tính.</p>
       </div>
 
       <Button className="w-full" loading={saving} onClick={handleSave}>Lưu và cập nhật gợi ý</Button>
