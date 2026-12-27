@@ -1,6 +1,7 @@
+import PageBanner from '../../components/ui/PageBanner';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Building2 } from 'lucide-react';
 import { employerService, type CompanyInput } from '../../services/employerService';
 import { ApiError } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -84,12 +85,16 @@ export default function EmployerCompanyPage() {
   return (
     <div className="container-page flex-1 py-6">
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Hồ sơ công ty</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          {isNew && !loading
-            ? 'Bạn cần tạo hồ sơ công ty trước khi đăng tin tuyển dụng.'
-            : 'Thông tin này hiển thị trên trang công ty và các tin tuyển dụng của bạn.'}
-        </p>
+        <PageBanner
+          icon={Building2}
+          title="Hồ sơ công ty"
+          subtitle={
+            isNew && !loading
+              ? 'Bạn cần tạo hồ sơ công ty trước khi đăng tin tuyển dụng.'
+              : 'Thông tin này hiển thị trên trang công ty và các tin tuyển dụng của bạn.'
+          }
+          className="!mb-0"
+        />
 
         {loading ? (
           <div className="card mt-5 space-y-4 p-6">

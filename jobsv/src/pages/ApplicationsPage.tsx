@@ -1,3 +1,5 @@
+import PageBanner from '../components/ui/PageBanner';
+import { ClipboardList as BannerIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, MapPin, CalendarDays, Briefcase, ClipboardList, AlertCircle, Check, X, ExternalLink } from 'lucide-react';
@@ -160,10 +162,7 @@ export default function ApplicationsPage() {
 
   return (
     <div className="container-page flex-1 py-6">
-      <div className="mb-5">
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Việc làm đã ứng tuyển</h1>
-        <p className="mt-1 text-sm text-slate-500">Theo dõi trạng thái các hồ sơ bạn đã gửi tới nhà tuyển dụng.</p>
-      </div>
+      <PageBanner icon={BannerIcon} title="Việc làm đã ứng tuyển" subtitle="Theo dõi trạng thái các hồ sơ bạn đã gửi tới nhà tuyển dụng." />
 
       {/* Tabs trạng thái */}
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">

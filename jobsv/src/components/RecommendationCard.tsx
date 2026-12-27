@@ -47,7 +47,7 @@ export default function RecommendationCard({ item, hasCvSkills, saved, savePendi
   const hasWhy = !!job.matchReason || criteria.length > 0;
 
   return (
-    <article className="card p-4 sm:p-5">
+    <article className="card card-interactive reveal p-4 sm:p-5">
       <div className="flex gap-3 sm:gap-4">
         <CompanyLogo logo={job.logo} name={job.company} size="lg" />
         <div className="min-w-0 flex-1">
@@ -58,7 +58,7 @@ export default function RecommendationCard({ item, hasCvSkills, saved, savePendi
           </h3>
           <p className="mt-0.5 truncate text-sm text-slate-600">{job.company}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
-            <span className="inline-flex items-center gap-1 font-semibold text-primary-700">
+            <span className="inline-flex items-center gap-1 font-semibold text-emerald-800">
               <Banknote size={15} aria-hidden="true" /> {job.salary}
             </span>
             <span className="inline-flex items-center gap-1">

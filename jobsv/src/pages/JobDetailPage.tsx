@@ -41,10 +41,10 @@ import { LEVEL_LABEL, SITE_LABEL } from '../data/filters';
 import { formatDate, timeAgo, deadlineInfo } from '../utils/format';
 import type { Job } from '../data/jobs';
 
-function InfoItem({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
+function InfoItem({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: React.ReactNode; tone: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600">
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>
         {icon}
       </span>
       <div className="min-w-0">
@@ -264,7 +264,8 @@ export default function JobDetailPage() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           {/* Tổng quan + ứng tuyển */}
-          <div className="card p-5 sm:p-6">
+          <div className="card relative animate-fade-up overflow-hidden p-5 shadow-soft-md sm:p-6">
+            <span className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-primary-600 via-cyan-500 to-emerald-500" aria-hidden="true" />
             <div className="flex gap-4">
               <CompanyLogo logo={job.logo} name={job.company} size="lg" />
               <div className="min-w-0 flex-1">
@@ -280,9 +281,9 @@ export default function JobDetailPage() {
             </div>
 
             <div className="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-3">
-              <InfoItem icon={<Banknote size={18} />} label="Mức lương" value={job.salary} />
-              <InfoItem icon={<MapPin size={18} />} label="Địa điểm" value={job.location} />
-              <InfoItem icon={<CalendarClock size={18} />} label="Hạn nộp hồ sơ" value={deadline} />
+              <InfoItem tone="bg-emerald-100 text-emerald-700" icon={<Banknote size={18} />} label="Mức lương" value={job.salary} />
+              <InfoItem tone="bg-primary-100 text-primary-700" icon={<MapPin size={18} />} label="Địa điểm" value={job.location} />
+              <InfoItem tone="bg-orange-100 text-orange-700" icon={<CalendarClock size={18} />} label="Hạn nộp hồ sơ" value={deadline} />
             </div>
 
             {/* Chọn CV để ứng tuyển */}

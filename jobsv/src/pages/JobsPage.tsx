@@ -1,3 +1,4 @@
+import Decor from '../components/ui/Decor';
 import { useEffect, useState, useCallback } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, FileText, SearchX, AlertCircle, X } from 'lucide-react';
@@ -121,9 +122,14 @@ export default function JobsPage() {
   return (
     <div className="flex-1">
       {/* Thanh tìm kiếm */}
-      <section className="border-b border-slate-200 bg-white">
-        <div className="container-page py-4">
+      <section className="banner">
+        <Decor />
+        <div className="container-page py-4 sm:py-7">
+          <p className="mb-3 hidden text-xl font-extrabold sm:block">
+            Tìm việc thực tập, part-time và <span className="text-amber-300">fresher</span>
+          </p>
           <SearchBar
+            className="text-slate-900 !shadow-xl !shadow-primary-950/30"
             key={`${keyword}|${location}`}
             initialKeyword={keyword}
             initialLocation={location}

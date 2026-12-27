@@ -34,11 +34,22 @@ export default {
         'fade-in': 'fadeIn 0.15s ease-out',
         'toast-in': 'toastIn 0.2s ease-out',
         'fade-up': 'fadeUp 0.4s ease-out both',
+        'float': 'float 7s ease-in-out infinite',
+        'grow': 'grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both',
       },
       keyframes: {
+        // Dùng thuộc tính translate để không đè lên transform khi rê chuột
         fadeUp: {
-          from: { opacity: '0', transform: 'translateY(12px)' },
-          to:   { opacity: '1', transform: 'translateY(0)' },
+          from: { opacity: '0', translate: '0 12px' },
+          to:   { opacity: '1', translate: '0 0' },
+        },
+        float: {
+          '0%, 100%': { translate: '0 0' },
+          '50%':      { translate: '0 -14px' },
+        },
+        grow: {
+          from: { transform: 'scaleX(0)' },
+          to:   { transform: 'scaleX(1)' },
         },
         fadeIn: {
           from: { opacity: '0', transform: 'translateY(-4px)' },

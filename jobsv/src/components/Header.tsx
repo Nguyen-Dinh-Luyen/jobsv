@@ -90,8 +90,8 @@ export default function Header() {
   }
 
   const navCls = ({ isActive }: { isActive: boolean }) =>
-    `flex h-16 items-center border-b-2 px-3 text-sm font-medium ${
-      isActive ? 'border-primary-600 text-primary-700' : 'border-transparent text-slate-600 hover:text-primary-700'
+    `relative flex h-16 items-center px-3 text-sm font-semibold after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-gradient-to-r after:from-primary-600 after:to-cyan-500 after:transition-transform after:duration-300 ${
+      isActive ? 'text-primary-700 after:scale-x-100' : 'text-slate-700 after:scale-x-0 hover:text-primary-700 hover:after:scale-x-100'
     }`;
 
   return (

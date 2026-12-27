@@ -31,7 +31,7 @@ export default function JobCard({ job, saved = false, savePending = false, onTog
   }
 
   return (
-    <div className="card card-interactive group relative flex animate-fade-up gap-3 p-4 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-primary-500 sm:gap-4">
+    <div className="card card-interactive group relative flex animate-fade-up gap-3 overflow-hidden p-4 before:absolute before:inset-y-0 before:left-0 before:w-1 before:origin-top before:scale-y-0 before:bg-gradient-to-b before:from-primary-600 before:to-emerald-500 before:transition-transform before:duration-300 hover:before:scale-y-100 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-primary-500 sm:gap-4">
       <CompanyLogo logo={job.logo} name={job.company} size="lg" />
 
       <div className="min-w-0 flex-1">
@@ -42,11 +42,11 @@ export default function JobCard({ job, saved = false, savePending = false, onTog
           </Link>
         </h3>
         <p className="mt-0.5 truncate text-sm text-slate-600">{job.company}</p>
-        <p className="mt-1.5 flex items-center gap-1 text-sm font-semibold text-primary-700">
+        <p className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-sm font-bold text-emerald-800">
           <Banknote size={15} aria-hidden="true" /> {job.salary}
         </p>
 
-        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
           <span className="inline-flex items-center gap-1">
             <MapPin size={15} aria-hidden="true" /> {job.location}
           </span>

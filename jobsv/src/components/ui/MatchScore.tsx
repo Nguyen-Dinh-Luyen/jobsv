@@ -2,9 +2,9 @@
 import { getMatchTier, MATCH_TIER_LABEL, type MatchTier } from './styles';
 
 const TIER_STYLE: Record<MatchTier, { bar: string; text: string }> = {
-  high: { bar: 'bg-emerald-500', text: 'text-emerald-700' },
-  medium: { bar: 'bg-primary-600', text: 'text-primary-700' },
-  low: { bar: 'bg-amber-500', text: 'text-amber-700' },
+  high: { bar: 'bg-gradient-to-r from-teal-500 to-emerald-500', text: 'text-emerald-700' },
+  medium: { bar: 'bg-gradient-to-r from-primary-600 to-cyan-500', text: 'text-primary-700' },
+  low: { bar: 'bg-gradient-to-r from-orange-500 to-amber-400', text: 'text-amber-700' },
 };
 
 interface MatchScoreProps {
@@ -29,7 +29,7 @@ export default function MatchScore({ percent, variant = 'full', className = '' }
       )}
       <div className="flex items-center gap-2">
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-          <div className={`h-full rounded-full ${style.bar} transition-[width] duration-500`} style={{ width: `${value}%` }} />
+          <div className={`h-full rounded-full ${style.bar} origin-left animate-grow transition-[width] duration-500`} style={{ width: `${value}%` }} />
         </div>
         {variant === 'compact' && (
           <span className={`text-xs font-bold tabular-nums ${style.text}`}>{value}%</span>

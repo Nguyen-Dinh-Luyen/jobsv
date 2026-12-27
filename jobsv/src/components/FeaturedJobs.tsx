@@ -67,9 +67,9 @@ export default function FeaturedJobs() {
               role="tab"
               aria-selected={t.key === active}
               onClick={() => setActive(t.key)}
-              className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold ${
+              className={`-mb-px whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-sm font-semibold transition-colors ${
                 t.key === active
-                  ? 'border-primary-600 text-primary-700'
+                  ? 'border-primary-600 bg-primary-50 text-primary-700'
                   : 'border-transparent text-slate-600 hover:text-primary-700'
               }`}
             >

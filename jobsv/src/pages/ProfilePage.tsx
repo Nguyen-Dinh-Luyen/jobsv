@@ -194,8 +194,9 @@ export default function ProfilePage() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         {/* Cột trái: thông tin cá nhân + hoàn thiện hồ sơ */}
         <aside className="space-y-6">
-          <div className="card p-5 text-center">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary-600 text-3xl font-bold text-white">
+          <div className="card relative animate-fade-up overflow-hidden p-5 text-center">
+            <span className="banner !absolute inset-x-0 top-0 h-20" aria-hidden="true" />
+            <div className="relative mx-auto mt-4 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-orange-600 to-red-600 text-3xl font-bold text-white shadow-lg ring-4 ring-white">
               {user?.avatar ? (
                 <img src={user.avatar} alt="" className="h-full w-full rounded-full object-cover" />
               ) : (

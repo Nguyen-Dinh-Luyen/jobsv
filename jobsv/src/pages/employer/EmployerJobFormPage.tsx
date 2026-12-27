@@ -1,3 +1,5 @@
+import PageBanner from '../../components/ui/PageBanner';
+import { FilePen } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { AlertCircle, ChevronLeft } from 'lucide-react';
@@ -168,7 +170,7 @@ export default function EmployerJobFormPage() {
         <Link to="/employer" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-primary-700">
           <ChevronLeft size={16} /> Quản lý tuyển dụng
         </Link>
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{isEdit ? 'Sửa tin tuyển dụng' : 'Đăng tin tuyển dụng'}</h1>
+        <PageBanner icon={FilePen} title={isEdit ? 'Sửa tin tuyển dụng' : 'Đăng tin tuyển dụng'} className="!mb-0" />
 
         {loading ? (
           <div className="card mt-5 space-y-4 p-6">

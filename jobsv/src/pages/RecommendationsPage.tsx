@@ -1,3 +1,5 @@
+import PageBanner from '../components/ui/PageBanner';
+import { Sparkles as BannerIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FileText, Plus, AlertCircle, Loader2, SearchX, ListFilter, SlidersHorizontal, ChevronDown } from 'lucide-react';
@@ -295,10 +297,12 @@ export default function RecommendationsPage() {
 
   return (
     <div className="container-page flex-1 py-4 lg:py-6">
-      <div className="mb-3 lg:mb-5">
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Việc làm gợi ý theo CV</h1>
-        <p className="mt-1 hidden text-sm text-slate-600 sm:block">Xem việc nào hợp với CV của bạn, vì sao hợp và còn thiếu kỹ năng gì.</p>
-      </div>
+      <PageBanner
+        icon={BannerIcon}
+        title="Việc làm gợi ý theo CV"
+        subtitle={<p className="hidden sm:block">Xem việc nào hợp với CV của bạn, vì sao hợp và còn thiếu kỹ năng gì.</p>}
+        className="!mb-3 !py-3 sm:!py-6 lg:!mb-5"
+      />
 
       {cvsError ? (
         <div className="card">

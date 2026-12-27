@@ -1,3 +1,4 @@
+import Decor from '../components/ui/Decor';
 import { useEffect, useState, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MapPin, Users, Globe, Calendar, Briefcase, ChevronLeft } from 'lucide-react';
@@ -88,9 +89,12 @@ export default function CompanyDetailPage() {
       </Link>
 
       {/* Thông tin công ty */}
-      <div className="card p-6">
-        <div className="flex flex-col gap-4 sm:flex-row">
-          <CompanyLogo logo={company.logo} name={company.name} size="lg" className="h-20 w-20" />
+      <div className="card animate-fade-up overflow-hidden">
+        <div className="banner h-24" aria-hidden="true">
+          <Decor />
+        </div>
+        <div className="flex flex-col gap-4 px-6 pb-6 pt-4 sm:flex-row">
+          <CompanyLogo logo={company.logo} name={company.name} size="lg" className="relative -mt-14 h-20 w-20 shadow-lg" />
           <div className="min-w-0 flex-1">
             <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{company.name}</h1>
             {company.industry && <p className="mt-0.5 text-sm text-slate-500">{company.industry}</p>}

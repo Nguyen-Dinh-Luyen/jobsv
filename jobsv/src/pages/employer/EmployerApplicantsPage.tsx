@@ -1,3 +1,5 @@
+import PageBanner from '../../components/ui/PageBanner';
+import { Users as BannerIcon } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, Mail, Phone, FileText, AlertCircle, Users } from 'lucide-react';
@@ -61,8 +63,12 @@ export default function EmployerApplicantsPage() {
       <Link to="/employer" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-primary-700">
         <ChevronLeft size={16} /> Quản lý tuyển dụng
       </Link>
-      <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Ứng viên{title && `: ${title}`}</h1>
-      {!loading && !error && <p className="text-sm text-slate-500">{applicants.length} hồ sơ</p>}
+      <PageBanner
+        icon={BannerIcon}
+        title={`Ứng viên${title ? `: ${title}` : ''}`}
+        subtitle={!loading && !error && `${applicants.length} hồ sơ`}
+        className="!mb-0"
+      />
 
       <div className="mt-5">
         {loading ? (

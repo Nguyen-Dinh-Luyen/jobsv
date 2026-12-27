@@ -1,3 +1,5 @@
+import PageBanner from '../components/ui/PageBanner';
+import { Heart as BannerIcon } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, AlertCircle, Search, SearchX } from 'lucide-react';
@@ -57,14 +59,11 @@ export default function SavedJobsPage() {
 
   return (
     <div className="container-page flex-1 py-6">
-      <div className="mb-4">
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Việc làm đã lưu</h1>
-        {!loading && !error && (
-          <p className="text-sm text-slate-500">
-            {q ? `${visibleJobs.length}/${jobs.length}` : jobs.length} việc làm
-          </p>
-        )}
-      </div>
+      <PageBanner
+        icon={BannerIcon}
+        title="Việc làm đã lưu"
+        subtitle={!loading && !error && `${q ? `${visibleJobs.length}/${jobs.length}` : jobs.length} việc làm`}
+      />
 
       {!loading && !error && jobs.length > 3 && (
         <label className="relative mb-4 block max-w-md">

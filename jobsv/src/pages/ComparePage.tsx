@@ -1,3 +1,4 @@
+import Decor from '../components/ui/Decor';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, GitCompare, X } from 'lucide-react';
@@ -62,8 +63,11 @@ export default function ComparePage() {
         <span className="text-slate-700">So sánh việc làm</span>
       </nav>
 
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">So sánh việc làm</h1>
+      <div className="banner mb-4 flex animate-fade-up items-center justify-between gap-3 rounded-xl p-4 sm:p-6">
+        <Decor />
+        <h1 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl">
+          <GitCompare size={24} className="shrink-0" aria-hidden="true" /> So sánh việc làm
+        </h1>
         {compare.ids.length > 0 && (
           <button type="button" onClick={compare.clear} className="btn btn-secondary btn-sm">
             <X size={14} /> Bỏ chọn tất cả

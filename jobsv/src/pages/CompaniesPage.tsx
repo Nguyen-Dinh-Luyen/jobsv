@@ -1,3 +1,5 @@
+import PageBanner from '../components/ui/PageBanner';
+import { Building2 as BannerIcon } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, MapPin, Building2, AlertCircle } from 'lucide-react';
@@ -61,10 +63,10 @@ export default function CompaniesPage() {
 
   return (
     <div className="flex-1">
-      <section className="border-b border-slate-200 bg-white">
-        <div className="container-page py-6">
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Danh sách công ty</h1>
-          <form onSubmit={handleSubmit} className="mt-4 flex max-w-xl gap-2">
+      <section>
+        <div className="container-page pt-6">
+          <PageBanner icon={BannerIcon} title="Danh sách công ty" className="!mb-0">
+          <form onSubmit={handleSubmit} className="flex max-w-xl gap-2 text-slate-900">
             <div className="relative flex-1">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
@@ -75,10 +77,11 @@ export default function CompaniesPage() {
                 className="input pl-9"
               />
             </div>
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-accent">
               Tìm kiếm
             </button>
           </form>
+          </PageBanner>
         </div>
       </section>
 
