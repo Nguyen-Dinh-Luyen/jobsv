@@ -7,3 +7,7 @@
  */
 export const openJobSql = (alias = 'j') =>
   `${alias}.is_active = TRUE AND (${alias}.deadline IS NULL OR ${alias}.deadline >= (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)`;
+
+/** Tin đã quá hạn nộp (cùng cách tính ngày với openJobSql) */
+export const expiredJobSql = (alias = 'j') =>
+  `(${alias}.deadline IS NOT NULL AND ${alias}.deadline < (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)`;

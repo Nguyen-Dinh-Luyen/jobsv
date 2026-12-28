@@ -141,7 +141,13 @@ export default function EmployerJobsPage() {
                       <Link to={`/jobs/${job.id}`} className="font-semibold text-slate-900 hover:text-primary-700">
                         {job.title}
                       </Link>
-                      {job.is_active ? <Badge tone="success">Đang tuyển</Badge> : <Badge>Đã gỡ</Badge>}
+                      {!job.is_active ? (
+                        <Badge>Đã gỡ</Badge>
+                      ) : job.is_expired ? (
+                        <Badge tone="warning">Hết hạn</Badge>
+                      ) : (
+                        <Badge tone="success">Đang tuyển</Badge>
+                      )}
                     </div>
                     <p className="mt-1 text-sm text-slate-500">
                       {job.location || 'Toàn quốc'} · Đăng {formatDate(job.created_at)}

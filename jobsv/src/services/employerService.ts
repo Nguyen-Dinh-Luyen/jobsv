@@ -37,6 +37,7 @@ export interface EmployerJobRow {
   created_at: string;
   applicant_count: number;
   pending_count: number;
+  is_expired: boolean;
 }
 
 /** Dòng job thô từ DB, dùng để điền vào form sửa tin */
@@ -70,6 +71,14 @@ export interface JobInput {
   tags?: string[];
   deadline?: string;
 }
+
+/** Khi sửa tin, gửi null để xóa trống một trường không bắt buộc */
+export type JobUpdateInput = Omit<JobInput, 'companyId' | 'benefits' | 'salaryMin' | 'salaryMax' | 'deadline'> & {
+  benefits: string | null;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  deadline: string | null;
+};
 
 export interface Applicant {
   id: string;
@@ -109,7 +118,7 @@ export const employerService = {
     await api.post('/jobs', input);
   },
 
-  async updateJob(id: string, input: Omit<JobInput, 'companyId'>): Promise<void> {
+  async updateJob(id: string, input: JobUpdateInput): Promise<void> {
     await api.put(`/jobs/${id}`, input);
   },
 

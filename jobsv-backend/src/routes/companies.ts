@@ -6,6 +6,7 @@ import { query, queryOne } from '../db/pool';
 import { openJobSql } from '../db/jobFilters';
 import { authenticate, requireRole } from '../middleware/auth';
 import { Company } from '../types';
+import { trimFields } from '../services/validation';
 
 export async function companyRoutes(fastify: FastifyInstance) {
   // GET /companies
@@ -71,7 +72,17 @@ export async function companyRoutes(fastify: FastifyInstance) {
   fastify.post<{ Body: Partial<Company> }>(
     '/',
     // Nhà tuyển dụng tạo/sửa công ty của mình qua PUT /employer/company
-    { preHandler: [authenticate, requireRole('admin')] },
+    {
+      preHandler: [authenticate, requireRole('admin')],
+      preValidation: trimFields('name'),
+      schema: {
+        body: {
+          type: 'object',
+          required: ['name'],
+          properties: { name: { type: 'string', minLength: 2, maxLength: 255 } },
+        },
+      },
+    },
     async (request, reply) => {
       const { name, description, logo_url, website, location, industry, size, founded_year } = request.body;
 

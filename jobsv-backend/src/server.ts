@@ -74,6 +74,12 @@ async function bootstrap() {
       return reply.status(404).send({ success: false, error: 'Không tìm thấy dữ liệu.' });
     }
 
+    // Các lỗi PostgreSQL khác do dữ liệu gửi lên: thiếu giá trị, khóa ngoại không tồn tại,
+    // quá dài, ngoài khoảng, sai định dạng ngày. Không trả thông báo của database ra ngoài.
+    if (error.code && ['23502', '23503', '23514', '22001', '22003', '22007', '22008'].includes(error.code)) {
+      return reply.status(400).send({ success: false, error: 'Dữ liệu gửi lên không hợp lệ.' });
+    }
+
     // Fastify validation errors
     if (error.validation) {
       return reply.status(400).send({
