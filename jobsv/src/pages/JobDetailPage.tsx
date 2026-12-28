@@ -34,21 +34,22 @@ import { JOB_TYPE_TONE } from '../components/ui/styles';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useSavedJobs } from '../hooks/useSavedJobs';
+import { useBottomBar } from '../hooks/useBottomBar';
 import { applicationService, type ApplicationStatus } from '../services/applicationService';
 import { APPLICATION_STATUS } from '../data/applicationStatus';
 import { LEVEL_LABEL, SITE_LABEL } from '../data/filters';
 import { formatDate, timeAgo, deadlineInfo } from '../utils/format';
 import type { Job } from '../data/jobs';
 
-function InfoItem({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
+function InfoItem({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: React.ReactNode; tone: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600">
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-xs text-slate-500">{label}</p>
-        <p className="truncate text-sm font-semibold text-slate-900">{value}</p>
+        <p className="text-sm text-slate-600">{label}</p>
+        <p className="text-sm font-semibold text-slate-900">{value}</p>
       </div>
     </div>
   );
@@ -108,6 +109,7 @@ export default function JobDetailPage() {
   const { isAuthenticated } = useAuth();
   const toast = useToast();
   const saved = useSavedJobs();
+  const actionBarRef = useBottomBar('--action-h');
 
   const [job, setJob] = useState<Job | null>(null);
   const [loading, setLoading] = useState(true);
@@ -252,20 +254,21 @@ export default function JobDetailPage() {
     <div className="container-page flex-1 py-6">
       {/* Breadcrumb */}
       <nav className="mb-4 flex items-center gap-1 text-sm text-slate-500" aria-label="Breadcrumb">
-        <Link to="/" className="hover:text-primary-600">Trang chủ</Link>
-        <ChevronRight size={14} />
-        <Link to="/jobs" className="hover:text-primary-600">Việc làm</Link>
-        <ChevronRight size={14} />
+        <Link to="/" className="shrink-0 whitespace-nowrap hover:text-primary-700">Trang chủ</Link>
+        <ChevronRight size={14} className="shrink-0" />
+        <Link to="/jobs" className="shrink-0 whitespace-nowrap hover:text-primary-700">Việc làm</Link>
+        <ChevronRight size={14} className="shrink-0" />
         <span className="truncate text-slate-700">{job.title}</span>
       </nav>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           {/* Tổng quan + ứng tuyển */}
-          <div className="card p-5 sm:p-6">
+          <div className="card relative animate-fade-up overflow-hidden p-5 shadow-soft-md sm:p-6">
+            <span className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-primary-600 via-cyan-500 to-emerald-500" aria-hidden="true" />
             <div className="flex gap-4">
               <CompanyLogo logo={job.logo} name={job.company} size="lg" />
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <h1 className="text-xl font-bold leading-snug text-slate-900 sm:text-2xl">{job.title}</h1>
                 <p className="mt-1 text-slate-600">{job.company}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -278,9 +281,9 @@ export default function JobDetailPage() {
             </div>
 
             <div className="mt-5 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-3">
-              <InfoItem icon={<Banknote size={18} />} label="Mức lương" value={job.salary} />
-              <InfoItem icon={<MapPin size={18} />} label="Địa điểm" value={job.location} />
-              <InfoItem icon={<CalendarClock size={18} />} label="Hạn nộp hồ sơ" value={deadline} />
+              <InfoItem tone="bg-emerald-100 text-emerald-700" icon={<Banknote size={18} />} label="Mức lương" value={job.salary} />
+              <InfoItem tone="bg-primary-100 text-primary-700" icon={<MapPin size={18} />} label="Địa điểm" value={job.location} />
+              <InfoItem tone="bg-orange-100 text-orange-700" icon={<CalendarClock size={18} />} label="Hạn nộp hồ sơ" value={deadline} />
             </div>
 
             {/* Chọn CV để ứng tuyển */}
@@ -340,57 +343,67 @@ export default function JobDetailPage() {
               </div>
             )}
 
-            {applyError && (
-              <p className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                {applyError}
-              </p>
-            )}
-
-            <div className="mt-5 flex flex-wrap gap-3">
-              {isReference && sourceUrl && (
-                <a
-                  href={sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="btn btn-primary btn-lg flex-1 whitespace-nowrap"
-                >
-                  <ExternalLink size={18} /> Xem tin gốc{siteName ? ` trên ${siteName}` : ''}
-                </a>
+            {/* Điện thoại: dính đáy, nằm ngay trên thanh so sánh. Từ sm: nằm trong thẻ như bình thường */}
+            <div
+              ref={actionBarRef}
+              className="mt-5 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-[var(--compare-h,0px)] max-sm:z-20 max-sm:border-t max-sm:border-slate-200 max-sm:bg-white max-sm:px-4 max-sm:py-3"
+            >
+              {applyError && (
+                <p role="alert" className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                  {applyError}
+                </p>
               )}
-              {!isReference && (
+              {isAuthenticated && !hasApplied && !isReference && selectedCvId && (
+                <p className="mb-2 flex gap-2 text-sm text-slate-600 sm:hidden">
+                  <span className="min-w-0 truncate">CV: {userCvs.find(c => c.id === selectedCvId)?.file_name}</span>
+                  <a href="#apply-cv" className="shrink-0 font-medium text-primary-700 underline">Đổi</a>
+                </p>
+              )}
+              <div className="flex gap-2 sm:flex-wrap sm:gap-3">
+                {isReference && sourceUrl && (
+                  <a href={sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-primary btn-lg min-w-0 flex-1">
+                    <ExternalLink size={18} />
+                    <span>Xem tin gốc{siteName && <span className="hidden sm:inline"> trên {siteName}</span>}</span>
+                  </a>
+                )}
+                {!isReference && (
+                  <Button
+                    size="lg"
+                    className="min-w-0 flex-1"
+                    onClick={handleApply}
+                    disabled={hasApplied}
+                    loading={applyLoading}
+                    loadingText="Đang gửi hồ sơ…"
+                    icon={hasApplied ? <CheckCircle2 size={18} /> : undefined}
+                  >
+                    {hasApplied ? 'Đã ứng tuyển' : isAuthenticated ? 'Ứng tuyển ngay' : 'Đăng nhập để ứng tuyển'}
+                  </Button>
+                )}
                 <Button
                   size="lg"
-                  className="flex-1"
-                  onClick={handleApply}
-                  disabled={hasApplied}
-                  loading={applyLoading}
-                  loadingText="Đang gửi hồ sơ…"
-                  icon={hasApplied ? <CheckCircle2 size={18} /> : undefined}
+                  // Tin tham khảo không có link gốc: Lưu tin là hành động chính
+                  className={isReference && !sourceUrl ? 'flex-1' : 'max-sm:px-4'}
+                  variant={isReference && !sourceUrl ? (isSaved ? 'outline' : 'primary') : isSaved ? 'outline' : 'secondary'}
+                  onClick={() => saved.toggle(job.id)}
+                  disabled={saved.isPending(job.id)}
+                  aria-label={isSaved ? 'Bỏ lưu tin' : 'Lưu tin'}
+                  aria-pressed={isSaved}
+                  icon={<Heart size={18} fill={isSaved ? 'currentColor' : 'none'} />}
                 >
-                  {hasApplied ? 'Đã ứng tuyển' : isAuthenticated ? 'Ứng tuyển ngay' : 'Đăng nhập để ứng tuyển'}
+                  <span className={isReference && !sourceUrl ? '' : 'hidden sm:inline'}>{isSaved ? 'Đã lưu' : 'Lưu tin'}</span>
                 </Button>
-              )}
-              <Button
-                size="lg"
-                className={isReference ? 'flex-1' : ''}
-                variant={isReference && !sourceUrl ? (isSaved ? 'outline' : 'primary') : isSaved ? 'outline' : 'secondary'}
-                onClick={() => saved.toggle(job.id)}
-                disabled={saved.isPending(job.id)}
-                icon={<Heart size={18} fill={isSaved ? 'currentColor' : 'none'} />}
-              >
-                {/* Tin tham khảo: nút Lưu tin là hành động chính nên luôn hiện chữ */}
-                <span className={isReference ? '' : 'hidden sm:inline'}>{isSaved ? 'Đã lưu' : 'Lưu tin'}</span>
-              </Button>
-              <Button
-                size="lg"
-                variant="secondary"
-                onClick={handleCopyLink}
-                icon={<Link2 size={18} />}
-                aria-label="Sao chép liên kết"
-                title="Sao chép liên kết"
-              >
-                <span className="hidden sm:inline">Chia sẻ</span>
-              </Button>
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  className="max-sm:px-4"
+                  onClick={handleCopyLink}
+                  icon={<Link2 size={18} />}
+                  aria-label="Sao chép liên kết"
+                  title="Sao chép liên kết"
+                >
+                  <span className="hidden sm:inline">Chia sẻ</span>
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -401,7 +414,7 @@ export default function JobDetailPage() {
               {job.description ? (
                 <ExpandableText text={job.description} />
               ) : (
-                <p className="text-sm text-slate-400">Nhà tuyển dụng chưa cung cấp mô tả.</p>
+                <p className="text-sm text-slate-600">Nhà tuyển dụng chưa cung cấp mô tả.</p>
               )}
             </Section>
             {job.requirements.length > 0 && (
@@ -526,7 +539,7 @@ export default function JobDetailPage() {
       {related.length > 0 && (
         <section className="mt-8">
           <h2 className="section-title">Việc làm tương tự</h2>
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
             {related.map(r => (
               <JobCard key={r.id} job={r} saved={saved.isSaved(r.id)} savePending={saved.isPending(r.id)} onToggleSave={saved.toggle} />
             ))}

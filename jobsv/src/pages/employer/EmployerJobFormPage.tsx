@@ -1,3 +1,5 @@
+import PageBanner from '../../components/ui/PageBanner';
+import { FilePen } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { AlertCircle, ChevronLeft } from 'lucide-react';
@@ -69,6 +71,8 @@ export default function EmployerJobFormPage() {
 
   const [form, setForm] = useState<FormState>(EMPTY);
   const [companyId, setCompanyId] = useState('');
+  /** Hạn nộp đang lưu, để vẫn sửa được tin đã quá hạn mà không buộc đổi hạn */
+  const [savedDeadline, setSavedDeadline] = useState('');
   const [noCompany, setNoCompany] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -78,6 +82,15 @@ export default function EmployerJobFormPage() {
     let cancelled = false;
     async function init() {
       try {
+        // Sửa tin không cần công ty của mình: admin sửa được tin của mọi công ty,
+        // còn nhà tuyển dụng đã được server kiểm tra quyền sở hữu
+        if (id) {
+          const loaded = fromJob(await employerService.getJob(id));
+          if (cancelled) return;
+          setForm(loaded);
+          setSavedDeadline(loaded.deadline);
+          return;
+        }
         const company = await employerService.getCompany();
         if (cancelled) return;
         if (!company) {
@@ -85,7 +98,6 @@ export default function EmployerJobFormPage() {
           return;
         }
         setCompanyId(company.id);
-        if (id) setForm(fromJob(await employerService.getJob(id)));
       } catch (err) {
         if (!cancelled) setError(err instanceof ApiError ? err.message : 'Không tải được dữ liệu.');
       } finally {
@@ -113,6 +125,10 @@ export default function EmployerJobFormPage() {
       return 'Mức lương không hợp lệ.';
     }
     if (min !== undefined && max !== undefined && min > max) return 'Lương tối thiểu không được lớn hơn lương tối đa.';
+    // toDateInput cho ngày theo giờ máy, cùng định dạng YYYY-MM-DD với ô chọn ngày
+    if (form.deadline && form.deadline !== savedDeadline && form.deadline < toDateInput(new Date().toISOString())) {
+      return 'Hạn nộp hồ sơ không được ở trong quá khứ.';
+    }
     return '';
   }
 
@@ -145,7 +161,14 @@ export default function EmployerJobFormPage() {
       if (id) {
         const { companyId: _omit, ...rest } = input;
         void _omit;
-        await employerService.updateJob(id, rest);
+        await employerService.updateJob(id, {
+          ...rest,
+          // Ô để trống nghĩa là xóa giá trị đang lưu
+          benefits: rest.benefits ?? null,
+          salaryMin: rest.salaryMin ?? null,
+          salaryMax: rest.salaryMax ?? null,
+          deadline: rest.deadline ?? null,
+        });
         toast.success('Đã lưu thay đổi.');
       } else {
         await employerService.createJob(input);
@@ -168,7 +191,7 @@ export default function EmployerJobFormPage() {
         <Link to="/employer" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-primary-700">
           <ChevronLeft size={16} /> Quản lý tuyển dụng
         </Link>
-        <h1 className="text-xl font-bold text-slate-900">{isEdit ? 'Sửa tin tuyển dụng' : 'Đăng tin tuyển dụng'}</h1>
+        <PageBanner icon={FilePen} title={isEdit ? 'Sửa tin tuyển dụng' : 'Đăng tin tuyển dụng'} className="!mb-0" />
 
         {loading ? (
           <div className="card mt-5 space-y-4 p-6">
@@ -189,7 +212,7 @@ export default function EmployerJobFormPage() {
               <input id="j-title" className="input" value={form.title} onChange={e => set('title', e.target.value)} placeholder="Lập trình viên ReactJS" />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="j-location" className="label">Địa điểm *</label>
                 <input id="j-location" className="input" value={form.location} onChange={e => set('location', e.target.value)} placeholder="Hà Nội" />
@@ -227,7 +250,7 @@ export default function EmployerJobFormPage() {
             <div>
               <label htmlFor="j-tags" className="label">Kỹ năng / thẻ (cách nhau bằng dấu phẩy)</label>
               <input id="j-tags" className="input" value={form.tags} onChange={e => set('tags', e.target.value)} placeholder="React, TypeScript, Tailwind" />
-              <p className="mt-1 text-xs text-slate-500">Các thẻ này giúp hệ thống gợi ý tin cho đúng ứng viên.</p>
+              <p className="mt-1 text-sm text-slate-500">Các thẻ này giúp hệ thống gợi ý tin cho đúng ứng viên.</p>
             </div>
 
             <div>

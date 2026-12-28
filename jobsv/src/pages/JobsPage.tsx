@@ -1,3 +1,4 @@
+import Decor from '../components/ui/Decor';
 import { useEffect, useState, useCallback } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, FileText, SearchX, AlertCircle, X } from 'lucide-react';
@@ -121,9 +122,14 @@ export default function JobsPage() {
   return (
     <div className="flex-1">
       {/* Thanh tìm kiếm */}
-      <section className="border-b border-slate-200 bg-white">
-        <div className="container-page py-4">
+      <section className="banner">
+        <Decor />
+        <div className="container-page py-4 sm:py-7">
+          <p className="mb-3 hidden text-xl font-extrabold sm:block">
+            Tìm việc thực tập, part-time và <span className="text-amber-300">fresher</span>
+          </p>
           <SearchBar
+            className="text-slate-900 !shadow-xl !shadow-primary-950/30"
             key={`${keyword}|${location}`}
             initialKeyword={keyword}
             initialLocation={location}
@@ -132,13 +138,14 @@ export default function JobsPage() {
         </div>
       </section>
 
-      <div className="container-page grid gap-6 py-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-4 py-4 lg:gap-6 lg:py-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         {/* Bộ lọc */}
         <aside>
           <button
             type="button"
             className="btn btn-secondary mb-3 w-full lg:hidden"
             onClick={() => setFiltersOpen(v => !v)}
+            aria-expanded={filtersOpen}
           >
             <SlidersHorizontal size={16} /> {filtersOpen ? 'Ẩn bộ lọc' : 'Hiện bộ lọc'}
           </button>
@@ -159,7 +166,7 @@ export default function JobsPage() {
                     : `Tuyển dụng ${total.toLocaleString('vi-VN')} việc làm`}
               </h1>
               {industry && (
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-slate-600">
                   Ngành: <strong className="text-slate-700">{industry}</strong>{' '}
                   <button
                     type="button"
@@ -214,12 +221,12 @@ export default function JobsPage() {
                   type="button"
                   onClick={() => updateParams({ [c.key]: undefined })}
                   title="Bỏ điều kiện này"
-                  className="inline-flex items-center gap-1 rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700 hover:bg-primary-100"
+                  className="inline-flex items-center gap-1 rounded-full border border-primary-200 bg-primary-50 px-3 py-1 text-sm font-medium text-primary-700 hover:bg-primary-100"
                 >
                   {c.label} <X size={12} />
                 </button>
               ))}
-              <button type="button" onClick={() => setSearchParams({})} className="text-xs text-slate-500 hover:text-primary-600 hover:underline">
+              <button type="button" onClick={() => setSearchParams({})} className="text-sm text-slate-600 hover:text-primary-700 hover:underline">
                 Xóa tất cả
               </button>
             </div>

@@ -44,3 +44,12 @@ export function formatFileSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+/** Làm sạch match_reason của ML: bỏ emoji đầu câu và phần nhãn mức độ (giao diện đã có chỉ báo riêng) */
+export function cleanReason(reason?: string): string | undefined {
+  if (!reason) return undefined;
+  const text = reason
+    .replace(/^[^\p{L}\p{N}]+/u, '')
+    .replace(/^(Rất phù hợp|Phù hợp|Có thể phù hợp)\s*—\s*/, '');
+  return text.charAt(0).toLocaleUpperCase('vi-VN') + text.slice(1);
+}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 interface CompanyLogoProps {
-  /** URL ảnh (logo_url từ backend), emoji, hoặc rỗng */
+  /** URL ảnh (logo_url từ backend) hoặc rỗng */
   logo?: string;
   name: string;
   size?: 'sm' | 'md' | 'lg';
@@ -11,7 +11,7 @@ interface CompanyLogoProps {
 const SIZES = {
   sm: 'h-10 w-10 text-lg rounded-md',
   md: 'h-12 w-12 text-2xl rounded-md',
-  lg: 'h-16 w-16 text-3xl rounded-md',
+  lg: 'h-12 w-12 text-xl rounded-md sm:h-16 sm:w-16 sm:text-3xl',
 };
 
 // Màu nền chữ cái đầu: chọn theo tên công ty để mỗi công ty luôn có cùng một màu
@@ -34,7 +34,7 @@ function isImageUrl(v?: string) {
   return !!v && /^(https?:\/\/|\/|data:image\/)/.test(v);
 }
 
-/** Logo công ty: ưu tiên ảnh, nếu không có thì emoji, cuối cùng là chữ cái đầu tên công ty */
+/** Logo công ty: ưu tiên ảnh, nếu không có thì chữ cái đầu tên công ty */
 export default function CompanyLogo({ logo, name, size = 'md', className = '' }: CompanyLogoProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const base = `flex shrink-0 items-center justify-center overflow-hidden border border-slate-200 bg-white ${SIZES[size]} ${className}`;
@@ -47,11 +47,9 @@ export default function CompanyLogo({ logo, name, size = 'md', className = '' }:
     );
   }
 
-  // Logo là emoji (chuỗi ngắn)
-  const isEmoji = !!logo && !isImageUrl(logo) && logo.length <= 8;
   return (
-    <div className={`${base} ${isEmoji ? '' : `font-bold ${toneFor(name)}`}`}>
-      {isEmoji ? logo : (name.trim()[0] ?? '?').toUpperCase()}
+    <div className={`${base} font-bold ${toneFor(name)}`} aria-hidden="true">
+      {(name.trim()[0] ?? '?').toUpperCase()}
     </div>
   );
 }

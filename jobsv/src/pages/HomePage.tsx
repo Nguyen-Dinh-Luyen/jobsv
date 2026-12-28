@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import HeroSearch from '../components/HeroSearch';
+import HowItWorks from '../components/HowItWorks';
 import FeaturedJobs from '../components/FeaturedJobs';
 import IndustryList from '../components/IndustryList';
 import TopCompanies from '../components/TopCompanies';
@@ -27,9 +28,10 @@ export default function HomePage() {
   return (
     <>
       <HeroSearch totalJobs={totalJobs} />
+      <HowItWorks />
       <IndustryList />
       <RecentJobs />
-      <div className="container-page grid gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <FeaturedJobs />
         <QuickFilterSidebar />
       </div>

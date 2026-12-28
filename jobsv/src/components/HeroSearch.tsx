@@ -1,17 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FileSearch, GitCompare, Heart } from 'lucide-react';
+import { FileUp, Sparkles, TrendingUp } from 'lucide-react';
+import CountUp from './ui/CountUp';
+import Decor from './ui/Decor';
 import SearchBar from './SearchBar';
 import CVUploadModal from './CVUploadModal';
 
 const POPULAR_KEYWORDS = ['Lập trình', 'Marketing', 'Thiết kế', 'Data Analyst', 'Kế toán', 'Gia sư'];
-
-// Ba tính năng chính của trang; mục không có `to` thì mở hộp thoại tải CV
-const FEATURES: { icon: typeof FileSearch; title: string; desc: string; to?: string }[] = [
-  { icon: FileSearch, title: 'Gợi ý theo CV', desc: 'Tải CV lên để xem việc làm phù hợp' },
-  { icon: GitCompare, title: 'So sánh việc làm', desc: 'Đặt tối đa 3 tin cạnh nhau', to: '/jobs' },
-  { icon: Heart, title: 'Lưu việc yêu thích', desc: 'Xem lại các tin đã lưu bất cứ lúc nào', to: '/saved-jobs' },
-];
 
 interface HeroSearchProps {
   /** Tổng số việc làm đang tuyển (lấy từ API); không có thì không hiển thị */
@@ -30,55 +25,46 @@ export default function HeroSearch({ totalJobs }: HeroSearchProps) {
   }
 
   return (
-    <section className="hero-bg">
-      <div className="container-page relative z-10 py-10 sm:py-14">
+    <section className="banner">
+      <Decor />
+      <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-6 py-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center lg:gap-10">
         <div className="animate-fade-up">
-          <h1 className="max-w-4xl text-2xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
-            Việc làm thêm, thực tập và fresher <span className="text-primary-600">dành cho sinh viên</span>
+          <h1 className="text-balance text-2xl font-extrabold leading-tight sm:text-4xl sm:leading-tight lg:text-[2.75rem] lg:leading-tight">
+            Việc làm thêm, thực tập và fresher <span className="text-amber-300">dành cho sinh viên</span>
           </h1>
           {typeof totalJobs === 'number' && totalJobs > 0 && (
-            <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-primary-200 bg-white/80 px-3 py-1 text-sm font-medium text-primary-700">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              {totalJobs.toLocaleString('vi-VN')} tin tuyển dụng đang mở
+            <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">
+              <TrendingUp size={16} className="text-emerald-300" aria-hidden="true" />
+              <span><CountUp value={totalJobs} /> tin tuyển dụng đang mở</span>
             </p>
           )}
+
+          <SearchBar size="lg" className="mt-5 text-slate-900 !shadow-xl !shadow-primary-950/30" onSubmit={({ keyword, location }) => goSearch(keyword, location)} />
+
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-primary-50">Từ khóa:</span>
+            {POPULAR_KEYWORDS.map(tag => (
+              <button key={tag} type="button" onClick={() => goSearch(tag)} className="chip chip-banner">
+                {tag}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <SearchBar
-          size="lg"
-          className="mt-6 animate-fade-up shadow-soft-lg [animation-delay:100ms]"
-          onSubmit={({ keyword, location }) => goSearch(keyword, location)}
-        />
-
-        <div className="mt-4 flex animate-fade-up flex-wrap items-center gap-2 text-sm [animation-delay:200ms]">
-          <span className="text-slate-500">Từ khóa:</span>
-          {POPULAR_KEYWORDS.map(tag => (
-            <button key={tag} type="button" onClick={() => goSearch(tag)} className="chip chip-off">
-              {tag}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-8 grid animate-fade-up gap-3 sm:grid-cols-3 [animation-delay:300ms]">
-          {FEATURES.map(({ icon: Icon, title, desc, to }) => {
-            const body = (
-              <>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white">
-                  <Icon size={20} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-slate-900">{title}</span>
-                  <span className="block text-xs text-slate-600">{desc}</span>
-                </span>
-              </>
-            );
-            const cls = 'card card-interactive flex items-center gap-3 bg-white p-3 text-left';
-            return to ? (
-              <Link key={title} to={to} className={cls}>{body}</Link>
-            ) : (
-              <button key={title} type="button" onClick={() => setCvModalOpen(true)} className={cls}>{body}</button>
-            );
-          })}
+        {/* Gợi ý theo CV là điểm khác biệt của trang nên là lời kêu gọi chính */}
+        <div className="card animate-fade-up border-0 p-5 text-slate-900 shadow-2xl shadow-primary-950/40 [animation-delay:100ms]">
+          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-white">
+            <Sparkles size={24} aria-hidden="true" />
+          </span>
+          <h2 className="text-lg font-bold text-slate-900">Chưa biết nên tìm gì?</h2>
+          <p className="mt-1 text-sm text-slate-600">Tải CV để xem việc nào hợp với bạn, vì sao hợp và còn thiếu kỹ năng gì.</p>
+          <button type="button" onClick={() => setCvModalOpen(true)} aria-haspopup="dialog" className="btn btn-accent shine btn-lg mt-4 w-full">
+            <FileUp size={18} aria-hidden="true" /> Gợi ý việc theo CV
+          </button>
+          <div className="mt-3 flex justify-center gap-5 text-sm">
+            <Link to="/jobs" className="font-medium text-primary-700 hover:underline">So sánh việc làm</Link>
+            <Link to="/saved-jobs" className="font-medium text-primary-700 hover:underline">Tin đã lưu</Link>
+          </div>
         </div>
       </div>
 

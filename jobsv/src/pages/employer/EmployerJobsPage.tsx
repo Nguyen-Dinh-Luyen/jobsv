@@ -1,3 +1,4 @@
+import Decor from '../../components/ui/Decor';
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Building2, Users, Pencil, EyeOff, Eye, AlertCircle, Briefcase } from 'lucide-react';
@@ -54,17 +55,18 @@ export default function EmployerJobsPage() {
 
   return (
     <div className="container-page flex-1 py-6">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="banner mb-5 flex animate-fade-up flex-wrap items-center justify-between gap-3 rounded-xl p-4 sm:p-6">
+        <Decor />
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Quản lý tuyển dụng</h1>
-          {company && <p className="text-sm text-slate-500">{company.name}</p>}
+          <h1 className="text-xl font-extrabold sm:text-2xl">Quản lý tuyển dụng</h1>
+          {company && <p className="text-sm text-primary-50">{company.name}</p>}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link to="/employer/company" className={buttonClass('secondary')}>
             <Building2 size={16} /> Hồ sơ công ty
           </Link>
           {company && (
-            <Link to="/employer/jobs/new" className={buttonClass('primary')}>
+            <Link to="/employer/jobs/new" className={'btn btn-accent'}>
               <Plus size={16} /> Đăng tin mới
             </Link>
           )}
@@ -112,7 +114,7 @@ export default function EmployerJobsPage() {
               ['Chờ xử lý', totalPending],
             ].map(([label, value]) => (
               <div key={label} className="card p-4">
-                <p className="text-xs text-slate-500">{label}</p>
+                <p className="text-sm text-slate-500">{label}</p>
                 <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
               </div>
             ))}
@@ -124,7 +126,7 @@ export default function EmployerJobsPage() {
                 icon={<Briefcase size={24} />}
                 title="Chưa có tin tuyển dụng nào"
                 action={
-                  <Link to="/employer/jobs/new" className={buttonClass('primary')}>
+                  <Link to="/employer/jobs/new" className={'btn btn-accent'}>
                     Đăng tin đầu tiên
                   </Link>
                 }
@@ -139,9 +141,15 @@ export default function EmployerJobsPage() {
                       <Link to={`/jobs/${job.id}`} className="font-semibold text-slate-900 hover:text-primary-700">
                         {job.title}
                       </Link>
-                      {job.is_active ? <Badge tone="success">Đang tuyển</Badge> : <Badge>Đã gỡ</Badge>}
+                      {!job.is_active ? (
+                        <Badge>Đã gỡ</Badge>
+                      ) : job.is_expired ? (
+                        <Badge tone="warning">Hết hạn</Badge>
+                      ) : (
+                        <Badge tone="success">Đang tuyển</Badge>
+                      )}
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-sm text-slate-500">
                       {job.location || 'Toàn quốc'} · Đăng {formatDate(job.created_at)}
                       {job.deadline && ` · Hạn nộp ${formatDate(job.deadline)}`}
                     </p>

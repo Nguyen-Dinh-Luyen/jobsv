@@ -18,15 +18,16 @@ export default function TopCompanies({ companies }: TopCompaniesProps) {
           <Link
             key={c.id}
             to={`/companies/${c.id}`}
-            className="card card-interactive group flex flex-col items-center p-4 text-center"
+            className="card card-interactive reveal group relative flex flex-col items-center overflow-hidden p-4 text-center"
           >
-            <CompanyLogo logo={c.logo} name={c.name} size="lg" />
-            <span className="mt-3 line-clamp-2 text-sm font-semibold text-slate-900 group-hover:text-primary-700">
+            <span className="absolute inset-x-0 top-0 h-10 bg-gradient-to-r from-primary-100 via-cyan-100 to-emerald-100 transition-all duration-300 group-hover:h-16" aria-hidden="true" />
+            <CompanyLogo logo={c.logo} name={c.name} size="lg" className="relative shadow-md" />
+            <span className="relative mt-3 line-clamp-2 text-sm font-semibold text-slate-900 group-hover:text-primary-700">
               {c.name}
             </span>
-            {c.industry && <span className="mt-0.5 line-clamp-1 text-xs text-slate-500">{c.industry}</span>}
+            {c.industry && <span className="mt-0.5 line-clamp-1 text-xs text-slate-600">{c.industry}</span>}
             {c.openJobs > 0 && (
-              <span className="mt-2 text-xs font-medium text-primary-600">{c.openJobs} việc làm</span>
+              <span className="mt-2 rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-semibold text-primary-700">{c.openJobs} việc làm</span>
             )}
           </Link>
         ))}

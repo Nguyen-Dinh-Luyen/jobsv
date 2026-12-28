@@ -8,6 +8,7 @@ import { authenticate, requireRole } from '../middleware/auth';
 import { Job, PaginatedResponse } from '../types';
 import { canManageCompany, checkJobAccess } from '../services/ownership';
 import { mlClient } from '../services/mlClient';
+import { trimFields, todayInVietnam } from '../services/validation';
 
 interface JobQuery {
   page?: string;
@@ -89,6 +90,50 @@ interface CreateJobBody {
   tags?: string[];
   deadline?: string;
 }
+
+/** Khi sửa tin: không gửi = giữ nguyên, gửi null = xóa trống (chỉ với các trường không bắt buộc) */
+type UpdateJobBody = Partial<Omit<CreateJobBody, 'companyId' | 'benefits' | 'salaryMin' | 'salaryMax' | 'deadline'>> & {
+  benefits?: string | null;
+  salaryMin?: number | null;
+  salaryMax?: number | null;
+  deadline?: string | null;
+};
+
+const UPDATE_COLUMNS: Record<keyof UpdateJobBody, string> = {
+  title: 'title',
+  description: 'description',
+  requirements: 'requirements',
+  benefits: 'benefits',
+  location: 'location',
+  salaryMin: 'salary_min',
+  salaryMax: 'salary_max',
+  type: 'type',
+  experienceLevel: 'experience_level',
+  tags: 'tags',
+  deadline: 'deadline',
+};
+
+// Database đang chạy không có CHECK cho type / experience_level nên phải chặn ở đây
+const jobProperties = {
+  title: { type: 'string', minLength: 3, maxLength: 255 },
+  description: { type: 'string', minLength: 10 },
+  requirements: { type: 'string', minLength: 1 },
+  benefits: { type: ['string', 'null'] },
+  location: { type: 'string', minLength: 1, maxLength: 255 },
+  salaryMin: { type: ['number', 'null'], minimum: 0, maximum: 2_000_000_000 },
+  salaryMax: { type: ['number', 'null'], minimum: 0, maximum: 2_000_000_000 },
+  type: { type: 'string', enum: ['full-time', 'part-time', 'remote', 'contract', 'internship'] },
+  experienceLevel: { type: 'string', enum: ['intern', 'junior', 'mid', 'senior', 'lead', 'manager'] },
+  tags: { type: 'array', items: { type: 'string' } },
+  deadline: { type: ['string', 'null'], format: 'date' },
+};
+
+const trimJobText = trimFields('title', 'description', 'requirements', 'benefits', 'location');
+
+const SALARY_ORDER_ERROR = 'Lương tối thiểu không được lớn hơn lương tối đa.';
+const PAST_DEADLINE_ERROR = 'Hạn nộp hồ sơ không được ở trong quá khứ.';
+
+const salaryOutOfOrder = (min?: number | null, max?: number | null) => !!min && !!max && min > max;
 
 export async function jobRoutes(fastify: FastifyInstance) {
   // GET /jobs — list jobs with filters & pagination
@@ -354,24 +399,12 @@ export async function jobRoutes(fastify: FastifyInstance) {
     '/',
     {
       preHandler: [authenticate, requireRole('employer', 'admin')],
+      preValidation: trimJobText,
       schema: {
         body: {
           type: 'object',
           required: ['companyId', 'title', 'description', 'requirements', 'location', 'type', 'experienceLevel'],
-          properties: {
-            companyId: { type: 'string' },
-            title: { type: 'string', minLength: 3 },
-            description: { type: 'string', minLength: 10 },
-            requirements: { type: 'string' },
-            benefits: { type: 'string' },
-            location: { type: 'string' },
-            salaryMin: { type: 'number', minimum: 0 },
-            salaryMax: { type: 'number', minimum: 0 },
-            type: { type: 'string', enum: ['full-time', 'part-time', 'remote', 'contract', 'internship'] },
-            experienceLevel: { type: 'string', enum: ['intern', 'junior', 'mid', 'senior', 'lead', 'manager'] },
-            tags: { type: 'array', items: { type: 'string' } },
-            deadline: { type: 'string' },
-          },
+          properties: { companyId: { type: 'string', format: 'uuid' }, ...jobProperties },
         },
       },
     },
@@ -380,6 +413,13 @@ export async function jobRoutes(fastify: FastifyInstance) {
 
       if (!(await canManageCompany(request.user!, companyId))) {
         return reply.status(403).send({ success: false, error: 'Bạn không có quyền đăng tin cho công ty này.' });
+      }
+
+      if (salaryOutOfOrder(salaryMin, salaryMax)) {
+        return reply.status(400).send({ success: false, error: SALARY_ORDER_ERROR });
+      }
+      if (deadline && deadline < todayInVietnam()) {
+        return reply.status(400).send({ success: false, error: PAST_DEADLINE_ERROR });
       }
 
       const job = await queryOne<Job>(
@@ -401,35 +441,56 @@ export async function jobRoutes(fastify: FastifyInstance) {
   );
 
   // PUT /jobs/:id — update job
-  fastify.put<{ Params: { id: string }; Body: Partial<CreateJobBody> }>(
+  fastify.put<{ Params: { id: string }; Body: UpdateJobBody }>(
     '/:id',
-    { preHandler: [authenticate, requireRole('employer', 'admin')] },
+    {
+      preHandler: [authenticate, requireRole('employer', 'admin')],
+      preValidation: trimJobText,
+      schema: { body: { type: 'object', properties: jobProperties } },
+    },
     async (request, reply) => {
       const { id } = request.params;
-      const { title, description, requirements, benefits, location, salaryMin, salaryMax, type, experienceLevel, tags, deadline } = request.body;
+      const body = request.body;
 
       const access = await checkJobAccess(request.user!, id);
+      if (access === 'not_found') {
+        return reply.status(404).send({ success: false, error: 'Job not found' });
+      }
       if (access === 'forbidden') {
         return reply.status(403).send({ success: false, error: 'Bạn không có quyền sửa tin này.' });
       }
 
+      // Lương và hạn nộp phải so với giá trị đang lưu, vì có thể chỉ gửi lên một phần
+      const { salaryMin, salaryMax, deadline } = body;
+      if (salaryMin != null || salaryMax != null || deadline) {
+        const current = await queryOne<{ salary_min: number | null; salary_max: number | null; deadline: string | null }>(
+          'SELECT salary_min, salary_max, deadline::text AS deadline FROM jobs WHERE id = $1',
+          [id]
+        );
+        const min = salaryMin !== undefined ? salaryMin : current?.salary_min;
+        const max = salaryMax !== undefined ? salaryMax : current?.salary_max;
+        if (salaryOutOfOrder(min, max)) {
+          return reply.status(400).send({ success: false, error: SALARY_ORDER_ERROR });
+        }
+        // Tin đã quá hạn vẫn sửa được nội dung nếu giữ nguyên hạn cũ
+        if (deadline && deadline !== current?.deadline && deadline < todayInVietnam()) {
+          return reply.status(400).send({ success: false, error: PAST_DEADLINE_ERROR });
+        }
+      }
+
+      const sets: string[] = [];
+      const values: unknown[] = [];
+      for (const [key, column] of Object.entries(UPDATE_COLUMNS)) {
+        const value = body[key as keyof UpdateJobBody];
+        if (value === undefined) continue;
+        values.push(value === '' ? null : value);
+        sets.push(`${column} = $${values.length}`);
+      }
+      sets.push('updated_at = NOW()');
+
       const job = await queryOne<Job>(
-        `UPDATE jobs SET
-           title = COALESCE($1, title),
-           description = COALESCE($2, description),
-           requirements = COALESCE($3, requirements),
-           benefits = COALESCE($4, benefits),
-           location = COALESCE($5, location),
-           salary_min = COALESCE($6, salary_min),
-           salary_max = COALESCE($7, salary_max),
-           type = COALESCE($8, type),
-           experience_level = COALESCE($9, experience_level),
-           tags = COALESCE($10, tags),
-           deadline = COALESCE($11, deadline),
-           updated_at = NOW()
-         WHERE id = $12
-         RETURNING *`,
-        [title, description, requirements, benefits, location, salaryMin, salaryMax, type, experienceLevel, tags, deadline, id]
+        `UPDATE jobs SET ${sets.join(', ')} WHERE id = $${values.length + 1} RETURNING *`,
+        [...values, id]
       );
 
       if (!job) {

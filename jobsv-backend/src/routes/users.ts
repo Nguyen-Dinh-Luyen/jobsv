@@ -6,6 +6,7 @@ import { query, queryOne } from '../db/pool';
 import { openJobSql } from '../db/jobFilters';
 import { authenticate, requireRole } from '../middleware/auth';
 import { User } from '../types';
+import { trimFields } from '../services/validation';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -83,7 +84,20 @@ export async function userRoutes(fastify: FastifyInstance) {
   // PUT /users/profile
   fastify.put<{ Body: UpdateProfileBody }>(
     '/profile',
-    { preHandler: [authenticate] },
+    {
+      preHandler: [authenticate],
+      preValidation: trimFields('fullName', 'phone'),
+      schema: {
+        body: {
+          type: 'object',
+          properties: {
+            fullName: { type: ['string', 'null'], minLength: 2, maxLength: 255 },
+            phone: { type: ['string', 'null'], maxLength: 50 },
+            avatarUrl: { type: ['string', 'null'], maxLength: 500 },
+          },
+        },
+      },
+    },
     async (request, reply) => {
       const { fullName, phone, avatarUrl } = request.body;
 
@@ -313,7 +327,7 @@ export async function userRoutes(fastify: FastifyInstance) {
     '/all',
     { preHandler: [authenticate, requireRole('admin')] },
     async (request, reply) => {
-      const page = parseInt((request.query as { page?: string }).page || '1', 10);
+      const page = Math.max(1, parseInt((request.query as { page?: string }).page || '1', 10) || 1);
       const limit = 20;
       const offset = (page - 1) * limit;
 

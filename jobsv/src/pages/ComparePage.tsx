@@ -1,3 +1,4 @@
+import Decor from '../components/ui/Decor';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, GitCompare, X } from 'lucide-react';
@@ -62,8 +63,11 @@ export default function ComparePage() {
         <span className="text-slate-700">So sánh việc làm</span>
       </nav>
 
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-slate-900">So sánh việc làm</h1>
+      <div className="banner mb-4 flex animate-fade-up items-center justify-between gap-3 rounded-xl p-4 sm:p-6">
+        <Decor />
+        <h1 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl">
+          <GitCompare size={24} className="shrink-0" aria-hidden="true" /> So sánh việc làm
+        </h1>
         {compare.ids.length > 0 && (
           <button type="button" onClick={compare.clear} className="btn btn-secondary btn-sm">
             <X size={14} /> Bỏ chọn tất cả
@@ -99,7 +103,7 @@ export default function ComparePage() {
           />
         </div>
       ) : (
-        <div className="card overflow-x-auto">
+        <div className="card overflow-x-auto" role="region" aria-label="Bảng so sánh, cuộn ngang để xem thêm" tabIndex={0}>
           <table className="w-full min-w-[640px] table-fixed border-collapse text-sm">
             <thead>
               <tr className="border-b border-slate-200 align-top">
@@ -113,7 +117,7 @@ export default function ComparePage() {
                         onClick={() => compare.remove(j.id)}
                         title="Bỏ khỏi so sánh"
                         aria-label={`Bỏ ${j.title} khỏi so sánh`}
-                        className="text-slate-400 hover:text-red-500"
+                        className="-m-1.5 rounded-md p-1.5 text-slate-500 hover:text-red-600"
                       >
                         <X size={16} />
                       </button>
@@ -129,7 +133,7 @@ export default function ComparePage() {
             <tbody>
               {rows.map(r => (
                 <tr key={r.label} className="border-b border-slate-100 align-top last:border-0">
-                  <th scope="row" className="p-4 text-left font-medium text-slate-500">{r.label}</th>
+                  <th scope="row" className="sticky left-0 bg-white p-4 text-left font-medium text-slate-600">{r.label}</th>
                   {jobs.map(j => (
                     <td key={j.id} className="p-4 text-slate-700">{r.render(j)}</td>
                   ))}

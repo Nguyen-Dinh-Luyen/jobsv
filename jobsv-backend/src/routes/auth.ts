@@ -6,6 +6,7 @@ import bcrypt from 'bcryptjs';
 import { query, queryOne } from '../db/pool';
 import { authenticate } from '../middleware/auth';
 import { User } from '../types';
+import { trimFields } from '../services/validation';
 
 interface RegisterBody {
   email: string;
@@ -26,6 +27,7 @@ export async function authRoutes(fastify: FastifyInstance) {
   fastify.post<{ Body: RegisterBody }>(
     '/register',
     {
+      preValidation: trimFields('fullName'),
       schema: {
         body: {
           type: 'object',

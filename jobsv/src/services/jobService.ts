@@ -1,4 +1,5 @@
 import { api } from './api';
+import { cleanReason } from '../utils/format';
 import type { Job } from '../data/jobs';
 import type { Company } from '../data/companies';
 import type { RecommendedJob } from './cvService';
@@ -172,7 +173,7 @@ export function mapRecommendedJob(j: RecommendedJob): Job {
     salary: j.salary || formatSalary(j.salary_min, j.salary_max),
     matchScore: j.similarity_score ?? j.matchScore,
     matchPercent: percent,
-    matchReason: j.match_reason,
+    matchReason: cleanReason(j.match_reason),
     criteria: j.criteria,
     skillAnalysis: j.skillAnalysis,
   };

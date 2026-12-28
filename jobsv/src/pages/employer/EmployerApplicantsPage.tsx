@@ -1,3 +1,5 @@
+import PageBanner from '../../components/ui/PageBanner';
+import { Users as BannerIcon } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, Mail, Phone, FileText, AlertCircle, Users } from 'lucide-react';
@@ -61,8 +63,12 @@ export default function EmployerApplicantsPage() {
       <Link to="/employer" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-primary-700">
         <ChevronLeft size={16} /> Quản lý tuyển dụng
       </Link>
-      <h1 className="text-xl font-bold text-slate-900">Ứng viên{title && `: ${title}`}</h1>
-      {!loading && !error && <p className="text-sm text-slate-500">{applicants.length} hồ sơ</p>}
+      <PageBanner
+        icon={BannerIcon}
+        title={`Ứng viên${title ? `: ${title}` : ''}`}
+        subtitle={!loading && !error && `${applicants.length} hồ sơ`}
+        className="!mb-0"
+      />
 
       <div className="mt-5">
         {loading ? (
@@ -95,14 +101,14 @@ export default function EmployerApplicantsPage() {
               return (
                 <div key={app.id} className="card p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
+                    <div className="min-w-0 max-w-full">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-semibold text-slate-900">{app.full_name || 'Ứng viên'}</h3>
                         <Badge tone={st.tone}>{st.label}</Badge>
                       </div>
                       <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
-                        <a href={`mailto:${app.email}`} className="inline-flex items-center gap-1.5 hover:text-primary-700">
-                          <Mail size={14} className="text-slate-400" /> {app.email}
+                        <a href={`mailto:${app.email}`} className="inline-flex min-w-0 max-w-full items-center gap-1.5 hover:text-primary-700">
+                          <Mail size={14} className="shrink-0 text-slate-400" /> <span className="break-all">{app.email}</span>
                         </a>
                         {app.phone && (
                           <span className="inline-flex items-center gap-1.5">
@@ -110,7 +116,7 @@ export default function EmployerApplicantsPage() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-xs text-slate-500">Nộp ngày {formatDate(app.applied_at)}</p>
+                      <p className="mt-1 text-sm text-slate-500">Nộp ngày {formatDate(app.applied_at)}</p>
                     </div>
 
                     <label className="flex items-center gap-2 text-sm text-slate-600">
@@ -133,7 +139,7 @@ export default function EmployerApplicantsPage() {
 
                   {app.cover_letter && (
                     <div className="mt-3 rounded-md border border-slate-100 bg-slate-50 p-3">
-                      <p className="mb-1 text-xs font-medium text-slate-500">Thư giới thiệu</p>
+                      <p className="mb-1 text-sm font-medium text-slate-500">Thư giới thiệu</p>
                       <p className="whitespace-pre-line text-sm text-slate-700">{app.cover_letter}</p>
                     </div>
                   )}
@@ -143,9 +149,9 @@ export default function EmployerApplicantsPage() {
                       href={`${API_BASE_URL}${app.cv_file_url}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn btn-outline btn-sm mt-3"
+                      className="btn btn-outline btn-sm mt-3 max-w-full"
                     >
-                      <FileText size={14} /> Xem CV{app.cv_file_name ? `: ${app.cv_file_name}` : ''}
+                      <FileText size={14} className="shrink-0" /> <span className="truncate">Xem CV{app.cv_file_name ? `: ${app.cv_file_name}` : ''}</span>
                     </a>
                   )}
                 </div>

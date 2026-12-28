@@ -36,12 +36,13 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white">
+    <footer className="bg-slate-900">
+      <div className="h-1 bg-gradient-to-r from-primary-600 via-cyan-500 to-orange-500" aria-hidden="true" />
       <div className="container-page py-10">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div className="sm:col-span-2">
-            <Logo />
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-500">
+            <Logo inverted />
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-300">
               Website tìm việc làm dành cho sinh viên: thực tập, part-time và việc làm fresher.
               Hỗ trợ gợi ý việc làm dựa trên nội dung CV.
             </p>
@@ -49,11 +50,11 @@ export default function Footer() {
 
           {footerLinks.map(col => (
             <div key={col.title}>
-              <h4 className="text-sm font-semibold text-slate-900">{col.title}</h4>
+              <h4 className="text-sm font-semibold text-white">{col.title}</h4>
               <ul className="mt-3 space-y-2">
                 {col.links.map(l => (
                   <li key={l.label}>
-                    <Link to={l.href} className="text-sm text-slate-500 hover:text-primary-600">
+                    <Link to={l.href} className="inline-block text-sm text-slate-300 transition hover:translate-x-1 hover:text-amber-300">
                       {l.label}
                     </Link>
                   </li>
@@ -63,7 +64,7 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-8 border-t border-slate-100 pt-5 text-xs text-slate-400">
+        <div className="mt-8 border-t border-slate-700 pt-5 text-sm text-slate-400">
           © {CURRENT_YEAR} JOBSV — Đồ án hệ thống tìm kiếm việc làm cho sinh viên.
         </div>
       </div>

@@ -43,13 +43,14 @@ export default function Pagination({ page, totalPages, onChange }: PaginationPro
         className={`${btn} border-slate-200 bg-white text-slate-600 hover:bg-slate-50`}
         onClick={() => onChange(page - 1)}
         disabled={page <= 1}
+        aria-label="Trang trước"
       >
         <ChevronLeft size={16} />
       </button>
 
       {pages.map((p, i) =>
         p === 'gap' ? (
-          <span key={`gap-${i}`} className="flex h-9 min-w-6 items-end justify-center pb-1 text-slate-400">
+          <span key={`gap-${i}`} className="flex h-9 min-w-6 items-end justify-center pb-1 text-slate-600">
             …
           </span>
         ) : (
@@ -72,6 +73,7 @@ export default function Pagination({ page, totalPages, onChange }: PaginationPro
         className={`${btn} border-slate-200 bg-white text-slate-600 hover:bg-slate-50`}
         onClick={() => onChange(page + 1)}
         disabled={page >= totalPages}
+        aria-label="Trang sau"
       >
         <ChevronRight size={16} />
       </button>

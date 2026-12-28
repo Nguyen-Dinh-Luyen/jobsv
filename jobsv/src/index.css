@@ -16,6 +16,7 @@
 
   body {
     @apply bg-slate-50 text-slate-900 font-sans;
+    padding-bottom: calc(var(--compare-h, 0px) + var(--action-h, 0px));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -42,7 +43,7 @@
 @layer components {
   /* ── Container ─────────────────────────────────────────────────────────── */
   .container-page {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+    @apply w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
   }
 
   /* ── Button ────────────────────────────────────────────────────────────── */
@@ -53,12 +54,18 @@
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2
            disabled:opacity-50 disabled:pointer-events-none;
   }
-  .btn-sm { @apply h-8 px-3 text-xs rounded-md; }
+  .btn-sm { @apply h-9 px-3 rounded-md; }
   .btn-lg { @apply h-12 px-6 text-base; }
   .btn-icon { @apply h-10 w-10 px-0; }
 
   .btn-primary {
-    @apply bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800;
+    @apply bg-gradient-to-r from-primary-700 to-primary-600 text-white shadow-sm shadow-primary-600/30
+           hover:from-primary-800 hover:to-primary-700 hover:shadow-md hover:shadow-primary-600/40 active:from-primary-900;
+  }
+  /* Nút kêu gọi chính màu cam, đủ tương phản với chữ trắng */
+  .btn-accent {
+    @apply bg-gradient-to-r from-orange-700 to-red-600 text-white shadow-md shadow-orange-600/30
+           hover:from-orange-800 hover:to-red-700 hover:shadow-lg hover:shadow-orange-600/40;
   }
   .btn-secondary {
     @apply bg-white text-slate-700 border border-slate-200
@@ -80,21 +87,9 @@
     @apply bg-white rounded-lg border border-slate-200;
   }
   .card-interactive {
-    @apply transition duration-200 hover:-translate-y-0.5 hover:border-primary-300 hover:shadow-soft-md;
+    @apply transition duration-300 hover:-translate-y-1 hover:border-primary-300 hover:shadow-lg hover:shadow-primary-600/10;
   }
 
-  /* ── Hero trang chủ: nền gradient xanh nhẹ + vòng tròn trang trí ───────── */
-  .hero-bg {
-    @apply relative overflow-hidden border-b border-primary-100
-           bg-gradient-to-br from-primary-100 via-primary-50 to-white;
-  }
-  .hero-bg::before,
-  .hero-bg::after {
-    content: '';
-    @apply pointer-events-none absolute rounded-full bg-primary-300/20 blur-2xl;
-  }
-  .hero-bg::before { @apply -right-16 -top-24 h-72 w-72; }
-  .hero-bg::after  { @apply -bottom-28 left-1/3 h-64 w-64 bg-primary-200/30; }
   .card-title {
     @apply text-base font-semibold text-slate-900;
   }
@@ -105,7 +100,7 @@
   }
   .input {
     @apply w-full h-11 px-3.5 rounded-md border border-slate-300 bg-white
-           text-sm text-slate-900 placeholder:text-slate-400
+           text-sm text-slate-900 placeholder:text-slate-500
            focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500
            disabled:bg-slate-50 disabled:text-slate-500;
   }
@@ -113,7 +108,7 @@
     @apply border-red-400 focus:border-red-500 focus:ring-red-100;
   }
   .field-error {
-    @apply mt-1.5 text-xs text-red-600;
+    @apply mt-1.5 text-sm text-red-600;
   }
 
   /* ── Chip (nút lọc dạng pill) ──────────────────────────────────────────── */
@@ -133,13 +128,53 @@
   .section-title {
     @apply text-xl sm:text-2xl font-bold text-slate-900;
   }
+  .section-title::after {
+    content: '';
+    @apply mt-1.5 block h-1 w-14 rounded-full bg-gradient-to-r from-primary-600 via-cyan-500 to-emerald-500;
+  }
 
+  /* ── Banner màu đầu trang ──────────────────────────────────────────────── */
+  .banner {
+    @apply relative isolate overflow-hidden bg-gradient-to-br from-primary-900 via-primary-700 to-primary-600 text-white;
+  }
+  .chip-banner {
+    @apply border-white/40 bg-white/10 text-white hover:bg-white hover:text-primary-800;
+  }
+
+  /* Vệt sáng lướt qua nút khi rê chuột */
+  .shine {
+    @apply relative overflow-hidden;
+  }
+  .shine::after {
+    content: '';
+    @apply pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/30 opacity-0;
+  }
+  .shine:hover::after {
+    @apply left-[130%] opacity-100 transition-all duration-700;
+  }
+
+}
+
+/* Hiện dần khi cuộn tới; trình duyệt chưa hỗ trợ thì hiển thị bình thường */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 140px;
+    }
+  }
+}
+@keyframes reveal {
+  from { opacity: 0; translate: 0 28px; }
+  to   { opacity: 1; translate: 0 0; }
 }
 
 /* Người dùng tắt hiệu ứng chuyển động trong hệ điều hành thì không chạy animation */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

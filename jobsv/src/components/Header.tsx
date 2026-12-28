@@ -49,6 +49,16 @@ export default function Header() {
 
   // Đổ bóng cho header khi trang đã cuộn xuống
   useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== 'Escape') return;
+      setDropdownOpen(false);
+      setMobileOpen(false);
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 4);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -80,8 +90,8 @@ export default function Header() {
   }
 
   const navCls = ({ isActive }: { isActive: boolean }) =>
-    `flex h-16 items-center border-b-2 px-3 text-sm font-medium ${
-      isActive ? 'border-primary-600 text-primary-700' : 'border-transparent text-slate-600 hover:text-primary-700'
+    `relative flex h-16 items-center px-3 text-sm font-semibold after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-gradient-to-r after:from-primary-600 after:to-cyan-500 after:transition-transform after:duration-300 ${
+      isActive ? 'text-primary-700 after:scale-x-100' : 'text-slate-700 after:scale-x-0 hover:text-primary-700 hover:after:scale-x-100'
     }`;
 
   return (
@@ -111,6 +121,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
+                aria-expanded={dropdownOpen}
                 className="flex items-center gap-2 rounded-lg py-1 pl-1 pr-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
               >
                 <Avatar name={user.name} />
@@ -159,6 +170,7 @@ export default function Header() {
           type="button"
           className="btn btn-ghost btn-icon md:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
+          aria-expanded={mobileOpen}
           aria-label="Menu"
         >
           {mobileOpen ? <X size={22} /> : <Menu size={22} />}

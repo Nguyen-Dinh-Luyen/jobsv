@@ -1,3 +1,5 @@
+import PageBanner from '../components/ui/PageBanner';
+import { Building2 as BannerIcon } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, MapPin, Building2, AlertCircle } from 'lucide-react';
@@ -61,29 +63,31 @@ export default function CompaniesPage() {
 
   return (
     <div className="flex-1">
-      <section className="border-b border-slate-200 bg-white">
-        <div className="container-page py-6">
-          <h1 className="text-xl font-bold text-slate-900">Danh sách công ty</h1>
-          <form onSubmit={handleSubmit} className="mt-4 flex max-w-xl gap-2">
+      <section>
+        <div className="container-page pt-6">
+          <PageBanner icon={BannerIcon} title="Danh sách công ty" className="!mb-0">
+          <form onSubmit={handleSubmit} className="flex max-w-xl gap-2 text-slate-900">
             <div className="relative flex-1">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 value={input}
                 onChange={e => setInput(e.target.value)}
-                placeholder="Tên công ty hoặc ngành nghề"
+                aria-label="Tìm công ty theo tên hoặc ngành nghề"
+            placeholder="Tên công ty hoặc ngành nghề"
                 className="input pl-9"
               />
             </div>
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-accent">
               Tìm kiếm
             </button>
           </form>
+          </PageBanner>
         </div>
       </section>
 
       <div className="container-page py-6">
         {loading ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="card flex gap-4 p-4">
                 <Skeleton className="h-16 w-16 rounded-md" />
@@ -117,7 +121,7 @@ export default function CompaniesPage() {
           </div>
         ) : (
           <>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {companies.map(c => (
                 <Link key={c.id} to={`/companies/${c.id}`} className="card card-interactive group flex gap-4 p-4">
                   <CompanyLogo logo={c.logo} name={c.name} size="lg" />
@@ -127,12 +131,12 @@ export default function CompaniesPage() {
                     </h3>
                     {c.industry && <p className="mt-0.5 truncate text-sm text-slate-500">{c.industry}</p>}
                     {c.location && (
-                      <p className="mt-2 flex items-center gap-1 text-xs text-slate-500">
+                      <p className="mt-2 flex items-center gap-1 text-sm text-slate-500">
                         <MapPin size={14} className="shrink-0 text-slate-400" />
                         <span className="truncate">{c.location}</span>
                       </p>
                     )}
-                    <p className="mt-1 text-xs font-medium text-primary-600">{c.openJobs} việc làm đang tuyển</p>
+                    <p className="mt-1 text-sm font-medium text-primary-600">{c.openJobs} việc làm đang tuyển</p>
                   </div>
                 </Link>
               ))}

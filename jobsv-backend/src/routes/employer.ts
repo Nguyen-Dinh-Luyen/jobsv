@@ -5,6 +5,8 @@ import { FastifyInstance } from 'fastify';
 import { query, queryOne } from '../db/pool';
 import { authenticate, requireRole } from '../middleware/auth';
 import { checkJobAccess } from '../services/ownership';
+import { trimFields } from '../services/validation';
+import { expiredJobSql } from '../db/jobFilters';
 import { Company } from '../types';
 
 interface CompanyBody {
@@ -40,6 +42,7 @@ export async function employerRoutes(fastify: FastifyInstance) {
     '/company',
     {
       ...guard,
+      preValidation: trimFields('name'),
       schema: {
         body: {
           type: 'object',
@@ -96,6 +99,7 @@ export async function employerRoutes(fastify: FastifyInstance) {
   fastify.get('/jobs', guard, async (request, reply) => {
     const jobs = await query(
       `SELECT j.id, j.title, j.location, j.type, j.experience_level, j.is_active, j.deadline, j.created_at,
+              ${expiredJobSql()} AS is_expired,
               COUNT(a.id)::int AS applicant_count,
               COUNT(a.id) FILTER (WHERE a.status = 'pending')::int AS pending_count
        FROM jobs j

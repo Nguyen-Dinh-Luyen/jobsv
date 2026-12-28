@@ -67,7 +67,7 @@ export default function NeonServiceStatus() {
   const allOk = !!suite && suite.postgres.connected && suite.aiGateway.connected && suite.realtime.connected;
 
   return (
-    <div className="fixed bottom-4 left-4 z-50">
+    <div className="fixed bottom-[calc(var(--compare-h,0px)+var(--action-h,0px)+1rem)] left-4 z-30">
       {isOpen ? (
         <div className="w-80 rounded-lg border border-slate-200 bg-white p-4 shadow-md">
           <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-3">
