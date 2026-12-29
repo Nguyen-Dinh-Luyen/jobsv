@@ -90,7 +90,6 @@ export interface Applicant {
   phone: string | null;
   cv_id: string | null;
   cv_file_name: string | null;
-  cv_file_url: string | null;
 }
 
 export const employerService = {

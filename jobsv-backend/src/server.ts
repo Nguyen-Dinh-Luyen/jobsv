@@ -6,9 +6,7 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
-import staticFiles from '@fastify/static';
 import helmet from '@fastify/helmet';
-import path from 'path';
 import { config } from './config/env';
 import { checkDbConnection } from './db/pool';
 import { authRoutes } from './routes/auth';
@@ -49,12 +47,6 @@ async function bootstrap() {
       fileSize: config.upload.maxFileSize,
       files: 1,
     },
-  });
-
-  // Serve uploaded files statically
-  await server.register(staticFiles, {
-    root: path.resolve(config.upload.dir),
-    prefix: '/uploads/',
   });
 
   // ── Health check ──────────────────────────────────────────────────────────
