@@ -18,6 +18,7 @@ import {
   Info,
   ExternalLink,
   Link2,
+  Pencil,
 } from 'lucide-react';
 import { addRecentJob } from '../utils/recentJobs';
 import { jobService } from '../services/jobService';
@@ -106,7 +107,7 @@ export default function JobDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const toast = useToast();
   const saved = useSavedJobs();
   const actionBarRef = useBottomBar('--action-h');
@@ -259,6 +260,11 @@ export default function JobDetailPage() {
         <Link to="/jobs" className="shrink-0 whitespace-nowrap hover:text-primary-700">Việc làm</Link>
         <ChevronRight size={14} className="shrink-0" />
         <span className="truncate text-slate-700">{job.title}</span>
+        {user?.role === 'admin' && !isReference && (
+          <Link to={`/employer/jobs/${job.id}/edit`} className="btn btn-secondary btn-sm ml-auto shrink-0">
+            <Pencil size={14} /> Sửa tin
+          </Link>
+        )}
       </nav>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">

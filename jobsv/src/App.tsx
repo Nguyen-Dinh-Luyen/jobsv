@@ -19,6 +19,8 @@ import CompanyDetailPage from './pages/CompanyDetailPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import EmployerRoute from './components/EmployerRoute';
+import AdminRoute from './components/AdminRoute';
+import AdminPage from './pages/admin/AdminPage';
 import EmployerJobsPage from './pages/employer/EmployerJobsPage';
 import EmployerCompanyPage from './pages/employer/EmployerCompanyPage';
 import EmployerJobFormPage from './pages/employer/EmployerJobFormPage';
@@ -61,6 +63,7 @@ export default function App() {
             <Route path="/companies" element={<Layout><CompaniesPage /></Layout>} />
             <Route path="/companies/:id" element={<Layout><CompanyDetailPage /></Layout>} />
             <Route path="/saved-jobs" element={<ProtectedRoute><Layout><SavedJobsPage /></Layout></ProtectedRoute>} />
+            <Route path="/admin" element={<AdminRoute><Layout><AdminPage /></Layout></AdminRoute>} />
             <Route path="/employer" element={<EmployerRoute><Layout><EmployerJobsPage /></Layout></EmployerRoute>} />
             <Route path="/employer/company" element={<EmployerRoute><Layout><EmployerCompanyPage /></Layout></EmployerRoute>} />
             <Route path="/employer/jobs/new" element={<EmployerRoute><Layout><EmployerJobFormPage /></Layout></EmployerRoute>} />

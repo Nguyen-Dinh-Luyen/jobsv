@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, ChevronDown, LogOut, User, Briefcase, Home, FileSearch, ClipboardList, Building2, Heart, LayoutDashboard } from 'lucide-react';
+import { Menu, X, ChevronDown, LogOut, User, Briefcase, Home, FileSearch, ClipboardList, Building2, Heart, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Logo from './ui/Logo';
 import Skeleton from './ui/Skeleton';
@@ -27,6 +27,15 @@ const employerLinks = [
   { label: 'Tài khoản', href: '/profile', icon: User },
 ];
 
+// Admin có đủ: trang quản trị, công cụ tuyển dụng và phần việc đã lưu / ứng tuyển
+const adminLinks = [
+  { label: 'Quản trị', href: '/admin', icon: ShieldCheck },
+  ...employerLinks.slice(0, 2),
+  { label: 'Việc đã lưu', href: '/saved-jobs', icon: Heart },
+  { label: 'Việc đã ứng tuyển', href: '/applications', icon: ClipboardList },
+  employerLinks[2],
+];
+
 function Avatar({ name, size = 'sm' }: { name: string; size?: 'sm' | 'md' }) {
   const cls = size === 'sm' ? 'h-8 w-8 text-xs' : 'h-10 w-10 text-sm';
   return (
@@ -44,8 +53,7 @@ export default function Header() {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const isEmployer = user?.role === 'employer' || user?.role === 'admin';
-  const menuLinks = isEmployer ? employerLinks : accountLinks;
+  const menuLinks = user?.role === 'admin' ? adminLinks : user?.role === 'employer' ? employerLinks : accountLinks;
 
   // Đổ bóng cho header khi trang đã cuộn xuống
   useEffect(() => {
@@ -212,6 +220,8 @@ export default function Header() {
                     <NavLink
                       key={href}
                       to={href}
+                      // Không để "/employer" sáng cùng lúc với "/employer/company"
+                      end
                       className={({ isActive }) =>
                         `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
                           isActive ? 'bg-primary-50 text-primary-700' : 'text-slate-700 hover:bg-slate-50'

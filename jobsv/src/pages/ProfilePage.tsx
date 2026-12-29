@@ -20,6 +20,7 @@ import { cvService, type CVItem } from '../services/cvService';
 import { api, ApiError } from '../services/api';
 import { mapJob } from '../services/jobService';
 import CVUploadModal from '../components/CVUploadModal';
+import AccountSettings from '../components/AccountSettings';
 import JobCard, { JobCardSkeleton } from '../components/JobCard';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
@@ -354,6 +355,8 @@ export default function ProfilePage() {
               )}
             </div>
           </div>
+
+          <AccountSettings />
         </div>
       </div>
 

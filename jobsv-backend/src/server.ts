@@ -18,6 +18,8 @@ import { userRoutes } from './routes/users';
 import { companyRoutes } from './routes/companies';
 import { employerRoutes } from './routes/employer';
 import { crawlRoutes } from './routes/crawl';
+import { adminRoutes } from './routes/admin';
+import { rejectLockedAccounts } from './services/accountStatus';
 
 const server = Fastify({
   logger: config.isDev
@@ -102,6 +104,9 @@ async function bootstrap() {
     });
   });
 
+  // Phải đặt trước khi đăng ký route thì hook mới áp dụng cho các route
+  server.addHook('onRequest', rejectLockedAccounts);
+
   // ── Routes ────────────────────────────────────────────────────────────────
   await server.register(authRoutes, { prefix: '/auth' });
   await server.register(jobRoutes, { prefix: '/jobs' });
@@ -110,6 +115,7 @@ async function bootstrap() {
   await server.register(companyRoutes, { prefix: '/companies' });
   await server.register(employerRoutes, { prefix: '/employer' });
   await server.register(crawlRoutes, { prefix: '/admin' });
+  await server.register(adminRoutes, { prefix: '/admin' });
 
   // ── 404 handler ───────────────────────────────────────────────────────────
   server.setNotFoundHandler((_request, reply) => {
