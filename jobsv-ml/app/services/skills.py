@@ -176,6 +176,20 @@ def skill_overlap(cv_skills: list[str], job_skills: list[str]) -> float:
     return len(wanted & expand_skills(cv_skills)) / max(3, len(wanted))
 
 
+def specialized_skills(skills: list[str]) -> set[str]:
+    """Kỹ năng chuyên môn (đã mở rộng), bỏ các kỹ năng CV nào cũng ghi."""
+    return expand_skills(skills) - GENERIC_SKILLS
+
+
+def search_pattern(skills: list[str]) -> str | None:
+    """Regex PostgreSQL (dùng với ~*) khớp mọi cách viết của các kỹ năng chuyên môn; None nếu không có."""
+    aliases = sorted({a for name in specialized_skills(skills) for a in SKILL_ALIASES.get(name, [])})
+    if not aliases:
+        return None
+    body = "|".join(re.sub(r"([.+*?()\[\]{}^$|\\])", r"\\\1", a) for a in aliases)
+    return f"(^|[^[:alnum:]#+])({body})($|[^[:alnum:]#+])"
+
+
 def expand_skills(skills: list[str]) -> set[str]:
     """Thêm các kỹ năng được bao hàm (Spring Boot → Java, Telesale → Bán hàng...)."""
     result = set(skills)

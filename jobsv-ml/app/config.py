@@ -29,10 +29,14 @@ class Settings(BaseSettings):
     # Cosine <= score_floor hiển thị 0%, >= score_ceiling hiển thị 100%, ở giữa tuyến tính.
     # Đổi model embedding thì phải đo lại hai ngưỡng này.
     score_floor: float = 0.25
-    score_ceiling: float = 0.90  # đã tính cả điểm cộng kỹ năng (tối đa skill_weight)
+    score_ceiling: float = 1.0  # đã tính cả điểm cộng kỹ năng (tối đa skill_weight + title_skill_bonus)
 
     # Điểm cộng tối đa (vào cosine) cho tin trùng kỹ năng chuyên môn với CV. Đặt 0 để tắt.
     skill_weight: float = 0.15
+    # Cộng thêm khi tiêu đề tin nhắc đúng kỹ năng chuyên môn của CV (tiêu đề nói rõ vị trí tuyển)
+    title_skill_bonus: float = 0.10
+    # Trừ khi tin đòi kỹ năng chuyên môn mà CV không có cái nào
+    skill_mismatch_penalty: float = 0.08
 
     # Điểm trừ cho tin cấp cao/quản lý khi CV chưa có nhiều kinh nghiệm. Đặt 0 để tắt.
     level_penalty: float = 0.10
