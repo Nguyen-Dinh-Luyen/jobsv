@@ -1,14 +1,18 @@
 // src/services/crawler.ts
 // Crawl tin tuyển dụng từ trang ngoài vào bảng companies + jobs (source = 'crawled').
 //
-// Hiện hỗ trợ: VietnamWorks (API tìm kiếm JSON công khai mà chính trang web đang gọi).
-// ITviec chưa hỗ trợ: trang chặn client tự động bằng Cloudflare (HTTP 403).
+// Hỗ trợ: VietnamWorks (API tìm kiếm JSON công khai mà chính trang web đang gọi),
+// CareerViet, CareerLink, timviec365 (dữ liệu JobPosting trong trang, xem jsonLdSources.ts).
+// ITviec, TopCV, Vieclam24h chưa hỗ trợ: các trang này chặn client tự động (HTTP 403).
 
 import { pool } from '../db/pool';
 import { mlClient } from './mlClient';
+import { canonicalCompanyName } from './companyAlias';
+import { htmlToText, levelFrom, typeFrom, toVnd, sleep, USER_AGENT, type CrawledJob } from './crawlerUtils';
+import { fetchJsonLd, JSONLD_SOURCES, type JsonLdSite } from './jsonLdSources';
 
 export interface CrawlOptions {
-  query?: string;       // từ khóa tìm kiếm, mặc định rỗng = mọi tin
+  query?: string;       // VietnamWorks: từ khóa; trang khác: 'it' = chỉ CNTT; rỗng = mọi tin
   maxJobs?: number;     // tối đa số tin lấy về
   delayMs?: number;     // nghỉ giữa các trang để không làm quá tải máy chủ nguồn
   embed?: boolean;      // gọi ML service tạo embedding cho tin mới/đổi
@@ -23,85 +27,6 @@ export interface CrawlResult {
   deactivated: number;
   embedded: number;
 }
-
-type JobType = 'full-time' | 'part-time' | 'remote' | 'contract' | 'internship';
-type Level = 'intern' | 'junior' | 'mid' | 'senior' | 'lead' | 'manager';
-
-/** Tin đã chuẩn hóa theo schema của bảng jobs, độc lập với nguồn. */
-export interface CrawledJob {
-  externalId: string;
-  url: string;
-  title: string;
-  company: string;
-  companyLogo: string | null;
-  companyDescription: string | null;
-  location: string | null;
-  description: string | null;
-  requirements: string | null;
-  benefits: string | null;
-  salaryMin: number | null;
-  salaryMax: number | null;
-  type: JobType;
-  level: Level | null;
-  tags: string[];
-  deadline: string | null;
-}
-
-const USD_RATE = 25000; // tỉ giá ước lượng USD → VND
-const MAX_SALARY = 2_000_000_000; // giới hạn INTEGER của cột salary_*
-const USER_AGENT = 'Mozilla/5.0 (compatible; JobsVStudentCrawler/1.0)';
-
-// ─── Tiện ích chuẩn hóa ──────────────────────────────────────────
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/** HTML → text thuần, giữ xuống dòng ở <br>, <p>, <li>; giải mã &amp; &#43;... */
-export function htmlToText(html: unknown): string | null {
-  if (typeof html !== 'string' || !html.trim()) return null;
-  const text = html
-    .replace(/<\s*li[^>]*>/gi, '- ')
-    .replace(/<br\s*\/?>|<\/p>|<\/li>|<\/div>|<\/h\d>|<\/ul>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
-    .replace(/[ \t]+/g, ' ')
-    .replace(/ ?\n ?/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-  return text || null;
-}
-
-const norm = (s: string | null | undefined) =>
-  (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
-
-function levelFrom(levelVi: string | undefined, title: string): Level | null {
-  const s = norm(levelVi);
-  const t = norm(title);
-  if (/thuc tap|intern/.test(s) || /thuc tap|intern/.test(t)) return 'intern';
-  if (/moi tot nghiep|fresher|junior/.test(s) || /fresher|junior/.test(t)) return 'junior';
-  if (/truong nhom|giam sat|lead|supervisor/.test(s)) return 'lead';
-  if (/truong phong|quan ly|giam doc|dieu hanh|manager|director|head/.test(s)) return 'manager';
-  if (/senior|\bsr\b/.test(t) || /chuyen gia/.test(s)) return 'senior';
-  if (/nhan vien/.test(s)) return 'mid';
-  return null;
-}
-
-function typeFrom(title: string): JobType {
-  const t = norm(title);
-  if (/thuc tap|intern/.test(t)) return 'internship';
-  if (/remote|tu xa/.test(t)) return 'remote';
-  if (/part.?time|ban thoi gian/.test(t)) return 'part-time';
-  if (/freelance|cong tac vien|hop dong/.test(t)) return 'contract';
-  return 'full-time';
-}
-
-const toVnd = (n: unknown, currency: string | undefined): number | null => {
-  const v = Number(n);
-  if (!Number.isFinite(v) || v <= 0) return null;
-  const vnd = Math.round(/usd/i.test(currency ?? '') ? v * USD_RATE : v);
-  return vnd <= MAX_SALARY ? vnd : null;
-};
 
 // ─── VietnamWorks ────────────────────────────────────────────────
 const VW_API = 'https://ms.vietnamworks.com/job-search/v1.0/search';
@@ -185,7 +110,8 @@ async function saveJobs(site: string, jobs: CrawledJob[]) {
   try {
     await client.query('BEGIN');
     for (const j of jobs) {
-      const key = j.company.toLowerCase();
+      const companyName = canonicalCompanyName(j.company);
+      const key = companyName.toLowerCase();
       let companyId = companyCache.get(key);
       if (!companyId) {
         const found = await client.query<{ id: string }>(
@@ -193,10 +119,18 @@ async function saveJobs(site: string, jobs: CrawledJob[]) {
         );
         companyId = found.rows[0]?.id ?? (await client.query<{ id: string }>(
           'INSERT INTO companies (name, description, logo_url, location) VALUES ($1, $2, $3, $4) RETURNING id',
-          [j.company, j.companyDescription, j.companyLogo, j.location]
+          [companyName, j.companyDescription, j.companyLogo, j.location]
         )).rows[0].id;
         companyCache.set(key, companyId);
       }
+
+      // Cùng công ty, cùng tiêu đề đã có từ trang khác thì bỏ qua
+      const dup = await client.query(
+        `SELECT 1 FROM jobs WHERE company_id = $1 AND LOWER(title) = LOWER($2)
+            AND source = 'crawled' AND source_site <> $3 AND is_active = TRUE LIMIT 1`,
+        [companyId, j.title, site]
+      );
+      if (dup.rowCount) continue;
 
       // xmax = 0 nghĩa là dòng vừa được INSERT, ngược lại là UPDATE do trùng (source_site, external_id).
       // Nếu tiêu đề/mô tả/yêu cầu đổi thì xóa embedding để ML tính lại.
@@ -242,7 +176,7 @@ async function saveJobs(site: string, jobs: CrawledJob[]) {
 }
 
 // ─── Điểm vào ────────────────────────────────────────────────────
-export const CRAWL_SITES = ['vietnamworks'] as const;
+export const CRAWL_SITES = ['vietnamworks', ...(Object.keys(JSONLD_SOURCES) as JsonLdSite[])] as const;
 export type CrawlSite = (typeof CRAWL_SITES)[number];
 
 export async function crawlSite(site: CrawlSite, options: CrawlOptions = {}): Promise<CrawlResult> {
@@ -254,7 +188,22 @@ export async function crawlSite(site: CrawlSite, options: CrawlOptions = {}): Pr
 
   const jobs: CrawledJob[] = [];
   const seen = new Set<string>();
-  for await (const job of fetchVietnamWorks(opts)) {
+  let source: AsyncIterable<CrawledJob>;
+  if (site === 'vietnamworks') {
+    source = fetchVietnamWorks(opts);
+  } else {
+    // Tin đã có thì không tải lại trang chi tiết, maxJobs chỉ tính tin mới
+    const { rows } = await pool.query<{ external_id: string }>(
+      'SELECT external_id FROM jobs WHERE source_site = $1', [site]
+    );
+    source = fetchJsonLd(site, {
+      category: opts.query === 'it' ? 'it' : '',
+      maxJobs: opts.maxJobs,
+      delayMs: opts.delayMs,
+      knownIds: new Set(rows.map((r) => r.external_id)),
+    });
+  }
+  for await (const job of source) {
     if (seen.has(job.externalId)) continue;
     seen.add(job.externalId);
     jobs.push(job);

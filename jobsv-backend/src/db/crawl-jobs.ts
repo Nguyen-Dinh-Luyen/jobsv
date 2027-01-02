@@ -4,6 +4,7 @@
 // Cách dùng:
 //   npm run crawl:jobs                                  # VietnamWorks, 100 tin mới nhất
 //   npm run crawl:jobs -- --query=react --max=200
+//   npm run crawl:jobs -- --site=careerviet --query=it   # careerviet | careerlink | timviec365
 //   npm run crawl:jobs -- --dry-run                     # chỉ in kết quả chuẩn hóa, không ghi DB
 //   npm run crawl:jobs -- --no-embed                    # không gọi ML service để embed
 //
