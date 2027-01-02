@@ -8,24 +8,30 @@ import { authenticate, requireRole } from '../middleware/auth';
 import { Company } from '../types';
 import { trimFields } from '../services/validation';
 
+// Tên giữ chỗ cho nhà tuyển dụng giấu tên, không phải một công ty thật nên không liệt kê
+// (tin tuyển của họ vẫn hiện ở trang Việc làm)
+const ANONYMOUS_NAME = "(ẩn danh|confidential|(s['’]|['’]s) +client *$)";
+
 export async function companyRoutes(fastify: FastifyInstance) {
   // GET /companies
-  fastify.get<{ Querystring: { page?: string; keyword?: string } }>(
+  fastify.get<{ Querystring: { page?: string; keyword?: string; sort?: string } }>(
     '/',
     async (request, reply) => {
-      const { page = '1', keyword } = request.query;
+      const { page = '1', keyword, sort } = request.query;
+      // sort=jobs: công ty đang tuyển nhiều nhất lên đầu
+      const orderBy = sort === 'jobs' ? 'COUNT(j.id) DESC, c.name ASC' : 'c.name ASC';
       const limit = 12;
       const offset = (Math.max(1, parseInt(page, 10) || 1) - 1) * limit;
 
-      const conditions: string[] = [];
-      const params: unknown[] = [];
+      const conditions: string[] = ['name !~* $1'];
+      const params: unknown[] = [ANONYMOUS_NAME];
 
       if (keyword) {
         conditions.push(`(name ILIKE $${params.length + 1} OR industry ILIKE $${params.length + 1})`);
         params.push(`%${keyword}%`);
       }
 
-      const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+      const whereClause = `WHERE ${conditions.join(' AND ')}`;
 
       const companies = await query<Company & { job_count: string }>(
         `SELECT c.*, COUNT(j.id) as job_count
@@ -33,7 +39,7 @@ export async function companyRoutes(fastify: FastifyInstance) {
          LEFT JOIN jobs j ON c.id = j.company_id AND ${openJobSql()}
          ${whereClause}
          GROUP BY c.id
-         ORDER BY c.name ASC
+         ORDER BY ${orderBy}
          LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
         [...params, limit, offset]
       );

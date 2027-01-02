@@ -8,6 +8,7 @@ import { authenticate, requireRole } from '../middleware/auth';
 import { Job, PaginatedResponse } from '../types';
 import { canManageCompany, checkJobAccess } from '../services/ownership';
 import { mlClient } from '../services/mlClient';
+import { fieldOf, OTHER_FIELD } from '../services/jobFields';
 import { trimFields, todayInVietnam } from '../services/validation';
 
 interface JobQuery {
@@ -26,6 +27,10 @@ interface JobQuery {
   salaryFrom?: string;
   /** Ngành của công ty (companies.industry), khớp chính xác */
   industry?: string;
+  /** Nhóm ngành suy ra từ tiêu đề và kỹ năng (xem services/jobFields.ts) */
+  field?: string;
+  /** Chức danh: chỉ khớp trong tiêu đề tin */
+  position?: string;
   /** true = chỉ lấy tin có ghi lương */
   hasSalary?: string;
 }
@@ -74,6 +79,14 @@ function industryPatterns(industry: string): string[] {
   const name = canonicalIndustry(industry);
   const alias = INDUSTRY_ALIASES.find((i) => i.name === name);
   return (alias ? alias.patterns : [name]).map((x) => x.toLowerCase());
+}
+
+/** Mọi tin đang mở kèm nhóm ngành, dùng cho biểu đồ và bộ lọc theo nhóm */
+async function openJobsWithField() {
+  const rows = await query<{ id: string; title: string; tags: string[] | null }>(
+    `SELECT j.id, j.title, j.tags FROM jobs j WHERE ${openJobSql()}`
+  );
+  return rows.map((r) => ({ id: r.id, field: fieldOf(r.title, r.tags) }));
 }
 
 interface CreateJobBody {
@@ -137,6 +150,17 @@ const salaryOutOfOrder = (min?: number | null, max?: number | null) => !!min && 
 
 export async function jobRoutes(fastify: FastifyInstance) {
   // GET /jobs — list jobs with filters & pagination
+  // GET /jobs/market — số việc đang mở theo nhóm ngành, nhiều nhất trước
+  fastify.get('/market', async (_request, reply) => {
+    const open = await openJobsWithField();
+    const counts = new Map<string, number>();
+    for (const j of open) counts.set(j.field, (counts.get(j.field) ?? 0) + 1);
+    const other = counts.get(OTHER_FIELD) ?? 0;
+    counts.delete(OTHER_FIELD);
+    const fields = [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
+    return reply.send({ success: true, data: { total: open.length, other, fields } });
+  });
+
   fastify.get<{ Querystring: JobQuery }>(
     '/',
     async (request: FastifyRequest<{ Querystring: JobQuery }>, reply: FastifyReply) => {
@@ -154,6 +178,8 @@ export async function jobRoutes(fastify: FastifyInstance) {
         salaryFrom,
         hasSalary,
         industry,
+        field,
+        position,
       } = request.query;
 
       const pageNum = Math.max(1, parseInt(page, 10) || 1);
@@ -181,6 +207,19 @@ export async function jobRoutes(fastify: FastifyInstance) {
       if (industry) {
         conditions.push(`LOWER(TRIM(c.industry)) = ANY($${paramIdx}::text[])`);
         params.push(industryPatterns(industry));
+        paramIdx++;
+      }
+
+      if (position) {
+        conditions.push(`j.title ILIKE $${paramIdx}`);
+        params.push(`%${position}%`);
+        paramIdx++;
+      }
+
+      if (field) {
+        const open = await openJobsWithField();
+        conditions.push(`j.id = ANY($${paramIdx}::uuid[])`);
+        params.push(open.filter((j) => j.field === field).map((j) => j.id));
         paramIdx++;
       }
 
