@@ -2,7 +2,7 @@
 // CV upload, parsing (placeholder), and recommendation endpoints
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
-import { createWriteStream, mkdirSync, existsSync } from 'fs';
+import { createReadStream, createWriteStream, mkdirSync, existsSync } from 'fs';
 import { join, extname, basename } from 'path';
 import { pipeline } from 'stream/promises';
 import { v4 as uuidv4 } from 'uuid';
@@ -139,6 +139,45 @@ export async function cvRoutes(fastify: FastifyInstance) {
       }
 
       return reply.send({ success: true, data: cv });
+    }
+  );
+
+  // GET /cv/:id/file — tải file CV. Chỉ chủ CV, admin, hoặc nhà tuyển dụng đã nhận đơn kèm CV này.
+  // Không phục vụ thư mục uploads công khai vì CV chứa thông tin cá nhân.
+  fastify.get<{ Params: { id: string } }>(
+    '/:id/file',
+    { preHandler: [authenticate] },
+    async (request, reply) => {
+      const { id } = request.params;
+      const cv = UUID_RE.test(id)
+        ? await queryOne<CV>(
+            `SELECT c.file_name, c.file_url, c.file_type FROM cvs c
+             WHERE c.id = $1 AND ($3::boolean OR c.user_id = $2 OR EXISTS (
+               SELECT 1 FROM applications a
+               JOIN jobs j ON j.id = a.job_id
+               JOIN companies co ON co.id = j.company_id
+               WHERE a.cv_id = c.id AND co.owner_id = $2
+             ))`,
+            [id, request.user!.userId, request.user!.role === 'admin']
+          )
+        : null;
+      // Không có quyền cũng trả 404 để không lộ CV nào đang tồn tại
+      if (!cv) {
+        return reply.status(404).send({ success: false, error: 'CV not found.' });
+      }
+
+      const filePath = join(config.upload.dir, basename(cv.file_url));
+      if (!existsSync(filePath)) {
+        return reply.status(410).send({ success: false, error: 'File CV không còn trên máy chủ.' });
+      }
+
+      const name = encodeURIComponent(cv.file_name).replace(/['()*]/g, ch => `%${ch.charCodeAt(0).toString(16)}`);
+      return reply
+        .header('Content-Type', cv.file_type ?? 'application/octet-stream')
+        .header('Content-Disposition', `inline; filename*=UTF-8''${name}`)
+        .header('Cache-Control', 'private, no-store')
+        .header('X-Content-Type-Options', 'nosniff')
+        .send(createReadStream(filePath));
     }
   );
 

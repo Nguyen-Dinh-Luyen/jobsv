@@ -85,8 +85,6 @@ export default function CVUploadModal({ isOpen, onClose, onSuccess }: CVUploadMo
     }
   }, [isOpen, loadExistingCVs]);
 
-  if (!isOpen) return null;
-
   // Handle Drag & Drop
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
@@ -225,7 +223,7 @@ export default function CVUploadModal({ isOpen, onClose, onSuccess }: CVUploadMo
 
   return (
     <Dialog
-      open
+      open={isOpen}
       onClose={onClose}
       dismissible={!analyzing}
       title="Tìm việc phù hợp với CV"

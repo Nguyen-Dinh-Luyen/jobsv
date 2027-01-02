@@ -16,10 +16,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           </Link>
         </div>
       </header>
-      <main className="flex flex-1 items-start justify-center gap-10 bg-gradient-to-br from-primary-50 via-white to-orange-50 px-4 py-10 sm:items-center">
+      <main className="flex flex-1 items-start justify-center gap-10 bg-gradient-to-br from-primary-50 via-white to-amber-50 px-4 py-10 sm:items-center">
         <aside className="banner hidden w-full max-w-md self-center rounded-2xl p-8 py-16 lg:flex lg:flex-col lg:justify-center">
           <Decor />
-          <p className="text-2xl font-extrabold">Tìm việc hợp với bạn khi còn là sinh viên</p>
+          <p className="text-2xl font-extrabold">Việc hợp gu cho sinh viên, chốt đơn thôi!</p>
           <ul className="mt-5 space-y-3 text-sm">
             {['Gợi ý việc làm theo nội dung CV', 'Biết kỹ năng đã khớp và còn thiếu', 'Lưu và so sánh tin tuyển dụng'].map(t => (
               <li key={t} className="flex items-center gap-2">

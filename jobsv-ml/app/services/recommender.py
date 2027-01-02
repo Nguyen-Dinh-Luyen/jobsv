@@ -27,7 +27,13 @@ from app.models.embedding import embed_cv, embed_job
 from app.services.cv_parser import build_profile
 from app.services.level import is_experienced_cv, is_senior_job
 from app.services.preferences import blend, resolve_preferences
-from app.services.skills import expand_skills, extract_skills, skill_overlap
+from app.services.skills import (
+    expand_skills,
+    extract_skills,
+    search_pattern,
+    skill_overlap,
+    specialized_skills,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -124,9 +130,17 @@ def rank_jobs(cv_skills: list[str], jobs: list[dict], experienced: bool, prefs: 
     "match_percent" (0–100, sau khi trộn) và "criteria" (điểm từng tiêu chí 0–1).
     """
     ranked = []
+    cv_specialized = specialized_skills(cv_skills)
     for job in jobs:
         job_skills = job_skills_of(job)
-        final = float(job["similarity_score"]) + settings.skill_weight * skill_overlap(cv_skills, job_skills)
+        overlap = skill_overlap(cv_skills, job_skills)
+        final = float(job["similarity_score"]) + settings.skill_weight * overlap
+        # CV không nhận diện được kỹ năng chuyên môn nào thì không đủ căn cứ để cộng hay trừ
+        if cv_specialized:
+            if cv_specialized & set(extract_skills(job.get("title", ""))):
+                final += settings.title_skill_bonus
+            elif overlap == 0 and specialized_skills(job_skills):
+                final -= settings.skill_mismatch_penalty
         if not experienced and is_senior_job(job.get("title", ""), job.get("experience_level")):
             final -= settings.level_penalty
 
@@ -147,6 +161,19 @@ def rank_jobs(cv_skills: list[str], jobs: list[dict], experienced: bool, prefs: 
         })
     ranked.sort(key=lambda j: j["_sort"], reverse=True)
     return ranked
+
+
+def find_candidates(cv_embedding: list[float], cv_skills: list[str], size: int) -> list[dict]:
+    """
+    Gộp hai nguồn: tin gần CV nhất về ngữ nghĩa, và tin nhắc đến kỹ năng chuyên môn của CV.
+    Thiếu nguồn thứ hai thì CV viết chung chung sẽ bỏ lỡ tin đúng nghề vì cosine xếp chúng quá thấp.
+    """
+    jobs = find_similar_jobs(cv_embedding, top_k=size)
+    pattern = search_pattern(cv_skills)
+    if pattern:
+        seen = {j["id"] for j in jobs}
+        jobs += [j for j in find_similar_jobs(cv_embedding, top_k=size, pattern=pattern) if j["id"] not in seen]
+    return jobs
 
 
 def get_recommendations(cv_id: str, top_k: int = 10) -> dict:
@@ -188,7 +215,7 @@ def get_recommendations(cv_id: str, top_k: int = 10) -> dict:
     cv_skill_set = expand_skills(cv_skills)
 
     # 5. Tìm jobs tương tự qua pgvector, rồi xếp lại có tính kỹ năng và cấp bậc
-    candidates = find_similar_jobs(cv_embedding, top_k=max(top_k, CANDIDATE_POOL))
+    candidates = find_candidates(cv_embedding, cv_skills, max(top_k, CANDIDATE_POOL))
     # Sở thích người dùng (địa điểm, lương, ngành + trọng số); chỗ chưa đặt thì suy ra từ CV
     prefs = resolve_preferences(get_user_preferences(cv.get("user_id")), cv_text, candidates)
     similar_jobs = rank_jobs(cv_skills, candidates, is_experienced_cv(cv_text), prefs)[:top_k]

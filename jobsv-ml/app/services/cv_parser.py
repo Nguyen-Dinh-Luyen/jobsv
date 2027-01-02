@@ -6,6 +6,7 @@ import re
 import unicodedata
 from pathlib import Path
 
+from app.services.ocr import ocr_image_text
 from app.services.skills import extract_skills
 
 logger = logging.getLogger(__name__)
@@ -38,6 +39,10 @@ def parse_pdf(file_path: Path) -> str:
         for page_num in range(len(doc)):
             page = doc.load_page(page_num)
             text = page.get_text("text")
+            # Một số mẫu CV để bảng kỹ năng dưới dạng ảnh, lớp chữ không có
+            image_text = ocr_image_text(page)
+            if image_text:
+                text = f"{text}\n{image_text}"
             if text.strip():
                 pages_text.append(text)
 

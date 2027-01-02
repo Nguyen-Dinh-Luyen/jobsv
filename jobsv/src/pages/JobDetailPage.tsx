@@ -18,6 +18,7 @@ import {
   Info,
   ExternalLink,
   Link2,
+  Pencil,
 } from 'lucide-react';
 import { addRecentJob } from '../utils/recentJobs';
 import { jobService } from '../services/jobService';
@@ -26,6 +27,7 @@ import { cvService, type CVItem } from '../services/cvService';
 import CVUploadModal from '../components/CVUploadModal';
 import JobCard from '../components/JobCard';
 import CompanyLogo from '../components/ui/CompanyLogo';
+import FireIcon from '../components/ui/FireIcon';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import Skeleton from '../components/ui/Skeleton';
@@ -106,7 +108,7 @@ export default function JobDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const toast = useToast();
   const saved = useSavedJobs();
   const actionBarRef = useBottomBar('--action-h');
@@ -229,7 +231,7 @@ export default function JobDetailPage() {
         <div className="card">
           <EmptyState
             icon={<SearchX size={24} />}
-            title="Không tìm thấy việc làm"
+            title="Job này không còn ở đây"
             description="Tin tuyển dụng có thể đã hết hạn hoặc bị gỡ."
             action={<Link to="/jobs" className="btn btn-primary">Xem việc làm khác</Link>}
           />
@@ -259,13 +261,18 @@ export default function JobDetailPage() {
         <Link to="/jobs" className="shrink-0 whitespace-nowrap hover:text-primary-700">Việc làm</Link>
         <ChevronRight size={14} className="shrink-0" />
         <span className="truncate text-slate-700">{job.title}</span>
+        {user?.role === 'admin' && !isReference && (
+          <Link to={`/employer/jobs/${job.id}/edit`} className="btn btn-secondary btn-sm ml-auto shrink-0">
+            <Pencil size={14} /> Sửa tin
+          </Link>
+        )}
       </nav>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           {/* Tổng quan + ứng tuyển */}
           <div className="card relative animate-fade-up overflow-hidden p-5 shadow-soft-md sm:p-6">
-            <span className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-primary-600 via-cyan-500 to-emerald-500" aria-hidden="true" />
+            <span className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-primary-600 via-emerald-500 to-lime-400" aria-hidden="true" />
             <div className="flex gap-4">
               <CompanyLogo logo={job.logo} name={job.company} size="lg" />
               <div className="min-w-0 flex-1">
@@ -273,7 +280,7 @@ export default function JobDetailPage() {
                 <p className="mt-1 text-slate-600">{job.company}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   <Badge tone={JOB_TYPE_TONE[job.type] ?? 'neutral'}>{job.type}</Badge>
-                  {job.isHot && <Badge tone="danger">Tuyển gấp</Badge>}
+                  {job.isHot && <Badge tone="danger" icon={<FireIcon />}>Tuyển gấp</Badge>}
                   {job.isNew && <Badge tone="success">Mới đăng</Badge>}
                   {isReference && <Badge>{siteName ? `Tin từ ${siteName}` : 'Tin tham khảo'}</Badge>}
                 </div>
@@ -335,8 +342,8 @@ export default function JobDetailPage() {
                 ) : (
                   <p className="text-sm text-slate-500">
                     Bạn chưa có CV nào.{' '}
-                    <button type="button" onClick={() => setCvModalOpen(true)} className="font-medium text-primary-600 hover:underline">
-                      Tải CV lên ngay
+                    <button type="button" onClick={() => setCvModalOpen(true)} className="btn btn-cv shine btn-sm mt-2 w-full">
+                      Thả CV lên ngay
                     </button>
                   </p>
                 )}

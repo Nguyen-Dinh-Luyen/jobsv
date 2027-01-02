@@ -79,7 +79,7 @@ export default function ComparePage() {
         <div className="card">
           <EmptyState
             icon={<GitCompare size={24} />}
-            title="Chưa chọn tin nào để so sánh"
+            title="Chưa chọn job nào để so sánh"
             description="Bấm biểu tượng so sánh trên thẻ việc làm để thêm tối đa 3 tin."
             action={<Link to="/jobs" className="btn btn-primary">Xem việc làm</Link>}
           />

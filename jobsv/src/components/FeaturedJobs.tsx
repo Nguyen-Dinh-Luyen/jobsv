@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import FireIcon from './ui/FireIcon';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Briefcase } from 'lucide-react';
 import type { Job } from '../data/jobs';
@@ -73,7 +74,13 @@ export default function FeaturedJobs() {
                   : 'border-transparent text-slate-600 hover:text-primary-700'
               }`}
             >
-              {t.label}
+              {t.key === 'hot' ? (
+                <span className="inline-flex items-center gap-1">
+                  <FireIcon size={16} /> {t.label}
+                </span>
+              ) : (
+                t.label
+              )}
             </button>
           ))}
         </div>

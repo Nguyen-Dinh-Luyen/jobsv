@@ -179,10 +179,11 @@ def get_jobs_without_embeddings() -> list[dict]:
     return get_jobs_for_embedding(include_embedded=False)
 
 
-def find_similar_jobs(cv_embedding: list[float], top_k: int = 10) -> list[dict]:
+def find_similar_jobs(cv_embedding: list[float], top_k: int = 10, pattern: str | None = None) -> list[dict]:
     """
     Tìm top_k jobs gần nhất bằng cosine similarity với pgvector.
     Trả về list jobs kèm điểm similarity.
+    pattern: regex PostgreSQL; nếu có thì chỉ lấy tin có tiêu đề, tag hoặc yêu cầu khớp.
     """
     def q(cur):
         # Index ivfflat mặc định chỉ quét 1 trong 100 danh sách (probes=1) nên với vài trăm tin
@@ -203,10 +204,12 @@ def find_similar_jobs(cv_embedding: list[float], top_k: int = 10) -> list[dict]:
             WHERE j.embedding IS NOT NULL AND j.is_active = TRUE
               -- Bỏ tin quá hạn nộp (giữ khớp với openJobSql bên backend)
               AND (j.deadline IS NULL OR j.deadline >= (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)
+              AND (%s::text IS NULL
+                   OR concat_ws(' ', j.title, array_to_string(j.tags, ' '), j.requirements) ~* %s::text)
             ORDER BY j.embedding <=> %s::vector
             LIMIT %s
             """,
-            (cv_embedding, cv_embedding, top_k),
+            (cv_embedding, pattern, pattern, cv_embedding, top_k),
         )
         return [dict(row) for row in cur.fetchall()]
     return _run(q)

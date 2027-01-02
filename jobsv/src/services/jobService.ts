@@ -19,6 +19,10 @@ export interface SearchParams {
   salary?: string;
   /** Ngành của công ty, khớp chính xác với tên trả về từ getIndustries */
   industry?: string;
+  /** Nhóm ngành trong biểu đồ trang chủ */
+  field?: string;
+  /** Chức danh, khớp trong tiêu đề tin */
+  position?: string;
   /** Chỉ lấy tin tuyển gấp */
   isHot?: boolean;
   page?: number;
@@ -218,6 +222,8 @@ function buildQuery(params?: SearchParams): string {
     qs.set('salaryFrom', String(Number(params.salary) * 1_000_000));
   }
   if (params?.industry) qs.set('industry', params.industry);
+  if (params?.field) qs.set('field', params.field);
+  if (params?.position) qs.set('position', params.position);
   if (params?.isHot) qs.set('isHot', 'true');
   if (params?.sortBy) qs.set('sortBy', params.sortBy);
   if (params?.page) qs.set('page', String(params.page));
@@ -225,7 +231,20 @@ function buildQuery(params?: SearchParams): string {
   return qs.toString();
 }
 
+export interface JobMarket {
+  total: number;
+  /** Số tin chưa xếp được nhóm */
+  other: number;
+  fields: { name: string; count: number }[];
+}
+
 export const jobService = {
+  /** Số việc đang mở theo nhóm ngành */
+  async getMarket(): Promise<JobMarket> {
+    const res = await api.get<{ data: JobMarket }>('/jobs/market');
+    return res.data;
+  },
+
   /** Danh sách việc làm có phân trang. Ném lỗi nếu không gọi được backend. */
   async getJobsPaged(params?: SearchParams): Promise<JobsPage> {
     const res = await api.get<ApiJobsResponse>(`/jobs?${buildQuery(params)}`);
@@ -305,6 +324,15 @@ export const companyService = {
     return res.data.map(c =>
       mapCompany(c as unknown as Record<string, unknown>),
     );
+  },
+
+  /** Các công ty đang có nhiều tin tuyển nhất */
+  async getHiringCompanies(limit = 6): Promise<Company[]> {
+    const res = await api.get<ApiCompaniesResponse>('/companies?sort=jobs');
+    return res.data
+      .map(c => mapCompany(c as unknown as Record<string, unknown>))
+      .filter(c => c.openJobs > 0)
+      .slice(0, limit);
   },
 
   async getCompanyById(id: string): Promise<Company | undefined> {

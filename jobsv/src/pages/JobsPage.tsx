@@ -4,6 +4,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, FileText, SearchX, AlertCircle, X } from 'lucide-react';
 import { jobService, type SearchParams } from '../services/jobService';
 import CVUploadModal from '../components/CVUploadModal';
+import CountUp from '../components/ui/CountUp';
 import SearchBar from '../components/SearchBar';
 import FilterPanel, { type FilterValues } from '../components/FilterPanel';
 import JobCard, { JobCardSkeleton } from '../components/JobCard';
@@ -41,6 +42,8 @@ export default function JobsPage() {
   const source = searchParams.get('source') ?? 'all';
   const salary = searchParams.get('salary') ?? 'all';
   const industry = searchParams.get('industry') ?? '';
+  const field = searchParams.get('field') ?? '';
+  const position = searchParams.get('position') ?? '';
   const requestedSize = Number(searchParams.get('size'));
   const pageSize = PAGE_SIZE_OPTIONS.includes(requestedSize) ? requestedSize : PAGE_SIZE_OPTIONS[0];
   const sortBy = (searchParams.get('sortBy') ?? 'newest') as NonNullable<SearchParams['sortBy']>;
@@ -59,6 +62,8 @@ export default function JobsPage() {
         source,
         salary,
         industry: industry || undefined,
+        field: field || undefined,
+        position: position || undefined,
         sortBy,
         page,
         limit: pageSize,
@@ -71,7 +76,7 @@ export default function JobsPage() {
     } finally {
       setLoading(false);
     }
-  }, [keyword, location, type, level, source, salary, industry, sortBy, page, pageSize]);
+  }, [keyword, location, type, level, source, salary, industry, field, position, sortBy, page, pageSize]);
 
   useEffect(() => {
     if (!legacyCvId) fetchJobs();
@@ -107,6 +112,8 @@ export default function JobsPage() {
       source: undefined,
       salary: undefined,
       industry: undefined,
+      field: undefined,
+      position: undefined,
     });
 
   // Các điều kiện lọc đang áp dụng, hiện thành chip để gỡ nhanh từng cái
@@ -117,6 +124,8 @@ export default function JobsPage() {
   if (type !== 'all') activeChips.push({ key: 'type', label: labelOf(JOB_TYPES, type) });
   if (level !== 'all') activeChips.push({ key: 'level', label: labelOf(LEVELS, level) });
   if (source !== 'all') activeChips.push({ key: 'source', label: labelOf(SOURCE_OPTIONS, source) });
+  if (position) activeChips.push({ key: 'position', label: `Vị trí: ${position}` });
+  if (field) activeChips.push({ key: 'field', label: `Nhóm ngành: ${field}` });
   if (salary !== 'all') activeChips.push({ key: 'salary', label: `Lương: ${labelOf(SALARY_OPTIONS, salary)}` });
 
   return (
@@ -162,8 +171,8 @@ export default function JobsPage() {
                 {loading
                   ? 'Đang tải…'
                   : keyword
-                    ? `Tìm thấy ${total.toLocaleString('vi-VN')} việc làm cho “${keyword}”`
-                    : `Tuyển dụng ${total.toLocaleString('vi-VN')} việc làm`}
+                    ? <>Tìm thấy <CountUp value={total} /> job cho “{keyword}”</>
+                    : <><CountUp value={total} /> job đang chờ bạn</>}
               </h1>
               {industry && (
                 <p className="text-sm text-slate-600">
@@ -207,8 +216,8 @@ export default function JobsPage() {
                   ))}
                 </select>
               </label>
-              <button type="button" className="btn btn-outline btn-sm h-9" onClick={() => setCvModalOpen(true)}>
-                <FileText size={14} /> Tìm việc theo CV
+              <button type="button" className="btn btn-cv shine btn-sm h-9" onClick={() => setCvModalOpen(true)}>
+                <FileText size={14} /> Thả CV, xem job hợp gu
               </button>
             </div>
           </div>
@@ -255,8 +264,8 @@ export default function JobsPage() {
             <div className="card">
               <EmptyState
                 icon={<SearchX size={24} />}
-                title="Không tìm thấy việc làm phù hợp"
-                description="Hãy thử từ khóa khác hoặc bỏ bớt điều kiện lọc."
+                title="Chưa thấy job nào hợp"
+                description="Thử đổi từ khóa hoặc bỏ bớt điều kiện lọc xem sao."
                 action={
                   <button type="button" className="btn btn-secondary" onClick={() => setSearchParams({})}>
                     Xóa tất cả điều kiện

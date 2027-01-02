@@ -14,10 +14,10 @@ const locations = ['Hà Nội', 'TP.HCM', 'Đà Nẵng', 'Remote'];
 export function QuickFilterSidebar() {
   return (
     <aside className="space-y-4">
-      <Link to="/recommendations" className="group reveal block overflow-hidden rounded-xl bg-gradient-to-br from-orange-700 to-red-600 p-4 text-white transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-orange-600/30">
+      <Link to="/recommendations" className="group reveal block overflow-hidden rounded-xl bg-gradient-to-br from-teal-700 to-emerald-700 p-4 text-white transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-teal-600/30">
         <Sparkles size={28} aria-hidden="true" />
-        <span className="mt-2 block text-lg font-bold">Việc hợp với CV của bạn</span>
-        <span className="mt-1 block text-sm">Xem mức phù hợp và kỹ năng còn thiếu.</span>
+        <span className="mt-2 block text-lg font-bold">Job nào hợp bạn nhất?</span>
+        <span className="mt-1 block text-sm">Xem độ hợp gu và kỹ năng còn thiếu.</span>
         <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold">
           Xem gợi ý <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
         </span>

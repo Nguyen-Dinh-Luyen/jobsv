@@ -162,7 +162,7 @@ export default function ApplicationsPage() {
 
   return (
     <div className="container-page flex-1 py-6">
-      <PageBanner icon={BannerIcon} title="Việc làm đã ứng tuyển" subtitle="Theo dõi trạng thái các hồ sơ bạn đã gửi tới nhà tuyển dụng." />
+      <PageBanner icon={BannerIcon} title="Việc làm đã ứng tuyển" subtitle="Hồ sơ bạn gửi đi đang tới đâu rồi, xem ở đây." />
 
       {/* Tabs trạng thái */}
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
@@ -210,7 +210,7 @@ export default function ApplicationsPage() {
         <div className="card">
           <EmptyState
             icon={<ClipboardList size={24} />}
-            title="Bạn chưa ứng tuyển việc làm nào"
+            title="Bạn chưa apply job nào"
             description="Tìm việc làm phù hợp và bấm “Ứng tuyển ngay” để gửi hồ sơ."
             action={
               <>

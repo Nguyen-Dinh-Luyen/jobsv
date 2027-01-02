@@ -77,7 +77,13 @@ export default function RecommendationCard({ item, hasCvSkills, saved, savePendi
         )}
       </div>
 
-      {percent !== undefined && <MatchScore percent={percent} className="mt-3" />}
+      {percent !== undefined && (
+        <MatchScore
+          percent={percent}
+          className="mt-3"
+          warning={hasCvSkills && jobSkillCount > 0 && matched.length === 0 ? 'Chưa khớp kỹ năng nào' : undefined}
+        />
+      )}
 
       <div className="mt-3">
         {hasCvSkills && jobSkillCount === 0 ? (

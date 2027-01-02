@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import Header from './components/Header';
@@ -19,6 +19,8 @@ import CompanyDetailPage from './pages/CompanyDetailPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import EmployerRoute from './components/EmployerRoute';
+import AdminRoute from './components/AdminRoute';
+import AdminPage from './pages/admin/AdminPage';
 import EmployerJobsPage from './pages/employer/EmployerJobsPage';
 import EmployerCompanyPage from './pages/employer/EmployerCompanyPage';
 import EmployerJobFormPage from './pages/employer/EmployerJobFormPage';
@@ -30,11 +32,15 @@ import { useCompare } from './hooks/useCompare';
 
 function Layout({ children }: { children: React.ReactNode }) {
   const { ids } = useCompare();
+  const { pathname } = useLocation();
   return (
     // Chừa chỗ cho thanh so sánh nổi để không che footer
     <div className={`flex min-h-screen flex-col bg-slate-50 ${ids.length > 0 ? 'pb-16' : ''}`}>
       <Header />
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main className="flex flex-1 flex-col">
+        {/* key theo đường dẫn: mỗi lần sang trang khác thì chạy lại hiệu ứng hiện trang */}
+        <div key={pathname} className="flex flex-1 animate-page-in flex-col">{children}</div>
+      </main>
       <Footer />
     </div>
   );
@@ -61,6 +67,7 @@ export default function App() {
             <Route path="/companies" element={<Layout><CompaniesPage /></Layout>} />
             <Route path="/companies/:id" element={<Layout><CompanyDetailPage /></Layout>} />
             <Route path="/saved-jobs" element={<ProtectedRoute><Layout><SavedJobsPage /></Layout></ProtectedRoute>} />
+            <Route path="/admin" element={<AdminRoute><Layout><AdminPage /></Layout></AdminRoute>} />
             <Route path="/employer" element={<EmployerRoute><Layout><EmployerJobsPage /></Layout></EmployerRoute>} />
             <Route path="/employer/company" element={<EmployerRoute><Layout><EmployerCompanyPage /></Layout></EmployerRoute>} />
             <Route path="/employer/jobs/new" element={<EmployerRoute><Layout><EmployerJobFormPage /></Layout></EmployerRoute>} />

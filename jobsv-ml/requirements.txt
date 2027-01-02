@@ -11,6 +11,7 @@ pgvector==0.3.6
 # CV Parsing
 pymupdf==1.25.1
 python-docx==1.1.2
+rapidocr-onnxruntime>=1.2.3  # OCR chữ nằm trong ảnh của CV dạng PDF
 
 # NLP / Embeddings
 transformers==4.47.0

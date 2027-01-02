@@ -59,7 +59,7 @@ export default function LoginPage() {
   return (
     <div className="card w-full max-w-md p-6 sm:p-8">
       <h1 className="text-2xl font-bold text-slate-900">Đăng nhập</h1>
-      <p className="mt-1 text-sm text-slate-500">Chào mừng bạn quay trở lại JOBSV.</p>
+      <p className="mt-1 text-sm text-slate-500">Mừng bạn quay lại JOBSV.</p>
 
       {error && (
         <div className="mt-5 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">

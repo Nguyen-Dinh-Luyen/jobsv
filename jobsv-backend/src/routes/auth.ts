@@ -110,7 +110,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 
       // Find user
       const user = await queryOne<User>(
-        'SELECT * FROM users WHERE email = $1 AND is_active = TRUE',
+        'SELECT * FROM users WHERE email = $1',
         [email.toLowerCase()]
       );
 
@@ -130,9 +130,17 @@ export async function authRoutes(fastify: FastifyInstance) {
         });
       }
 
+      // Chỉ báo bị khóa sau khi đúng mật khẩu, để không lộ email nào đang tồn tại
+      if (user.is_active === false) {
+        return reply.status(403).send({
+          success: false,
+          error: 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.',
+        });
+      }
+
       // Generate JWT
       const token = fastify.jwt.sign(
-        { userId: user.id, email: user.email, role: user.role },
+        { userId: user.id,email: user.email, role: user.role },
         { expiresIn: '7d' }
       );
 

@@ -165,7 +165,7 @@ export async function employerRoutes(fastify: FastifyInstance) {
       const applications = await query(
         `SELECT a.id, a.status, a.applied_at, a.cover_letter,
                 u.full_name, u.email, u.phone,
-                cv.id AS cv_id, cv.file_name AS cv_file_name, cv.file_url AS cv_file_url
+                cv.id AS cv_id, cv.file_name AS cv_file_name
          FROM applications a
          JOIN users u ON a.user_id = u.id
          LEFT JOIN cvs cv ON a.cv_id = cv.id

@@ -12,7 +12,7 @@ export default function TopCompanies({ companies }: TopCompaniesProps) {
 
   return (
     <section className="container-page pb-10">
-      <h2 className="section-title">Doanh nghiệp đang tuyển dụng</h2>
+      <h2 className="section-title">Các công ty đang chờ bạn</h2>
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {companies.map(c => (
           <Link
@@ -20,7 +20,7 @@ export default function TopCompanies({ companies }: TopCompaniesProps) {
             to={`/companies/${c.id}`}
             className="card card-interactive reveal group relative flex flex-col items-center overflow-hidden p-4 text-center"
           >
-            <span className="absolute inset-x-0 top-0 h-10 bg-gradient-to-r from-primary-100 via-cyan-100 to-emerald-100 transition-all duration-300 group-hover:h-16" aria-hidden="true" />
+            <span className="absolute inset-x-0 top-0 h-10 bg-gradient-to-r from-primary-100 via-teal-50 to-emerald-100 transition-all duration-300 group-hover:h-16" aria-hidden="true" />
             <CompanyLogo logo={c.logo} name={c.name} size="lg" className="relative shadow-md" />
             <span className="relative mt-3 line-clamp-2 text-sm font-semibold text-slate-900 group-hover:text-primary-700">
               {c.name}

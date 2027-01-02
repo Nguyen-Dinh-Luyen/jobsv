@@ -4,7 +4,8 @@ import { useEffect, useState, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft, Mail, Phone, FileText, AlertCircle, Users } from 'lucide-react';
 import { employerService, type Applicant } from '../../services/employerService';
-import { API_BASE_URL } from '../../services/api';
+import { ApiError } from '../../services/api';
+import { openCvFile } from '../../utils/openCvFile';
 import type { ApplicationStatus } from '../../services/applicationService';
 import { APPLICATION_STATUS } from '../../data/applicationStatus';
 import { useToast } from '../../context/ToastContext';
@@ -43,6 +44,14 @@ export default function EmployerApplicantsPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  async function viewCv(app: Applicant) {
+    try {
+      await openCvFile(app.cv_id!, app.cv_file_name ?? 'cv.pdf');
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : 'Không mở được CV. Vui lòng thử lại.');
+    }
+  }
 
   async function changeStatus(app: Applicant, status: ApplicationStatus) {
     if (status === app.status) return;
@@ -144,15 +153,10 @@ export default function EmployerApplicantsPage() {
                     </div>
                   )}
 
-                  {app.cv_file_url && (
-                    <a
-                      href={`${API_BASE_URL}${app.cv_file_url}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn-outline btn-sm mt-3 max-w-full"
-                    >
+                  {app.cv_id && (
+                    <button type="button" onClick={() => viewCv(app)} className="btn btn-outline btn-sm mt-3 max-w-full">
                       <FileText size={14} className="shrink-0" /> <span className="truncate">Xem CV{app.cv_file_name ? `: ${app.cv_file_name}` : ''}</span>
-                    </a>
+                    </button>
                   )}
                 </div>
               );

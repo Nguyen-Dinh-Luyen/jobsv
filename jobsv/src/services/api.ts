@@ -2,9 +2,6 @@
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
 
-/** Dùng để ghép link tới file backend phục vụ tĩnh (ví dụ /uploads/…) */
-export const API_BASE_URL: string = BASE_URL;
-
 const TOKEN_KEY = 'jobsv_token';
 
 export function getToken(): string | null {
@@ -102,6 +99,22 @@ async function upload<T>(path: string, formData: FormData): Promise<T> {
   return body as T;
 }
 
+/** Tải file cần đăng nhập: thẻ <a> không gửi được token nên phải lấy qua fetch */
+async function getBlob(path: string): Promise<Blob> {
+  const token = getToken();
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
+  if (!res.ok) {
+    handleExpiredSession(res.status, token);
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new ApiError(res.status, body?.error ?? `HTTP ${res.status}`, body);
+  }
+
+  return res.blob();
+}
+
 // Convenience methods
 export const api = {
   get: <T>(path: string) => request<T>(path),
@@ -109,8 +122,11 @@ export const api = {
     request<T>(path, { method: 'POST', body: JSON.stringify(data) }),
   put: <T>(path: string, data?: unknown) =>
     request<T>(path, { method: 'PUT', body: JSON.stringify(data) }),
+  patch: <T>(path: string, data?: unknown) =>
+    request<T>(path, { method: 'PATCH', body: JSON.stringify(data) }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
   upload: <T>(path: string, formData: FormData) => upload<T>(path, formData),
+  getBlob,
 };
 
 export { ApiError };

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Logo from './ui/Logo';
+import { useAuth } from '../context/AuthContext';
 
 // Chỉ dẫn tới các route / tham số lọc đang hoạt động
 const footerLinks: { title: string; links: { label: string; href: string }[] }[] = [
@@ -22,22 +23,29 @@ const footerLinks: { title: string; links: { label: string; href: string }[] }[]
       { label: 'Remote', href: '/jobs?location=Remote' },
     ],
   },
-  {
-    title: 'Tài khoản',
-    links: [
-      { label: 'Đăng nhập', href: '/login' },
-      { label: 'Đăng ký', href: '/register' },
-      { label: 'Hồ sơ & CV', href: '/profile' },
-    ],
-  },
+];
+
+const guestLinks = [
+  { label: 'Đăng nhập', href: '/login' },
+  { label: 'Đăng ký', href: '/register' },
+  { label: 'Hồ sơ & CV', href: '/profile' },
+];
+
+const memberLinks = [
+  { label: 'Hồ sơ & CV', href: '/profile' },
+  { label: 'Việc đã lưu', href: '/saved-jobs' },
+  { label: 'Gợi ý theo CV', href: '/recommendations' },
 ];
 
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer() {
+  const { isAuthenticated } = useAuth();
+  const columns = [...footerLinks, { title: 'Tài khoản', links: isAuthenticated ? memberLinks : guestLinks }];
+
   return (
     <footer className="bg-slate-900">
-      <div className="h-1 bg-gradient-to-r from-primary-600 via-cyan-500 to-orange-500" aria-hidden="true" />
+      <div className="h-1 bg-gradient-to-r from-primary-600 via-emerald-500 to-orange-500" aria-hidden="true" />
       <div className="container-page py-10">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div className="sm:col-span-2">
@@ -48,7 +56,7 @@ export default function Footer() {
             </p>
           </div>
 
-          {footerLinks.map(col => (
+          {columns.map(col => (
             <div key={col.title}>
               <h4 className="text-sm font-semibold text-white">{col.title}</h4>
               <ul className="mt-3 space-y-2">

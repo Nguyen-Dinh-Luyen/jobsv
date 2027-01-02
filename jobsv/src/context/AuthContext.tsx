@@ -24,6 +24,8 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string, role?: 'jobseeker' | 'employer') => Promise<void>;
   logout: () => void;
+  /** Cập nhật tên đang hiển thị sau khi người dùng sửa hồ sơ */
+  updateUserName: (name: string) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -114,9 +116,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   }, []);
 
+  const updateUserName = useCallback((name: string) => {
+    setUser(u => (u ? { ...u, name } : u));
+  }, []);
+
   return (
     <AuthContext.Provider
-      value={{ user, isAuthenticated: !!user, isLoading, login, register, logout }}
+      value={{ user, isAuthenticated: !!user, isLoading, login, register, logout, updateUserName }}
     >
       {children}
     </AuthContext.Provider>
