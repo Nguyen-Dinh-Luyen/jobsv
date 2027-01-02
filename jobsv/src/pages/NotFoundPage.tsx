@@ -10,7 +10,7 @@ export default function NotFoundPage() {
       <div className="card">
         <EmptyState
           icon={<SearchX size={24} />}
-          title="Không tìm thấy trang"
+          title="Trang này đi lạc mất rồi"
           description="Đường dẫn bạn truy cập không tồn tại hoặc đã bị xóa."
           action={
             <>

@@ -40,7 +40,7 @@ export default function IndustryList() {
   return (
     <section className="border-b border-slate-200 bg-white">
       <div className="container-page py-8">
-        <h2 className="section-title">Việc làm theo ngành</h2>
+        <h2 className="section-title">Bạn mê ngành nào?</h2>
         <ul className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 text-sm sm:grid-cols-3 lg:grid-cols-4">
           {industries.map((i, index) => {
             const Icon = ICONS.find(([re]) => re.test(i.name))?.[1] ?? Briefcase;

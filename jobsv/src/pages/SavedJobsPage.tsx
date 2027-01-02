@@ -102,8 +102,8 @@ export default function SavedJobsPage() {
         <div className="card">
           <EmptyState
             icon={<Heart size={24} />}
-            title="Bạn chưa lưu việc làm nào"
-            description="Bấm vào biểu tượng trái tim trên mỗi tin tuyển dụng để lưu lại xem sau."
+            title="Chưa lưu job nào hết"
+            description="Bấm vào biểu tượng trái tim trên mỗi tin tuyển dụng để ghim job mình thích lại."
             action={
               <Link to="/jobs" className={buttonClass('primary')}>
                 Tìm việc làm

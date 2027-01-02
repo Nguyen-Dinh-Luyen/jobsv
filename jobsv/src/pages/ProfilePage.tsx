@@ -20,6 +20,7 @@ import { cvService, type CVItem } from '../services/cvService';
 import { api, ApiError } from '../services/api';
 import { mapJob } from '../services/jobService';
 import CVUploadModal from '../components/CVUploadModal';
+import ConfirmDialog from '../components/ui/ConfirmDialog';
 import AccountSettings from '../components/AccountSettings';
 import JobCard, { JobCardSkeleton } from '../components/JobCard';
 import Badge from '../components/ui/Badge';
@@ -159,8 +160,10 @@ export default function ProfilePage() {
     }
   };
 
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [deleteAsking, setDeleteAsking] = useState(false);
+
   const handleDeleteCV = async (cvId: string) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa CV này không?')) return;
     setActionLoading(cvId);
     try {
       await cvService.deleteCV(cvId);
@@ -256,11 +259,11 @@ export default function ProfilePage() {
                 <Skeleton className="h-4 w-1/2" />
               </div>
             ) : (
-              <>
+              <div className="animate-page-in">
                 <ProfileSection icon={<Wrench size={16} />} title="Kỹ năng chuyên môn" items={skills} emptyText="Chưa có dữ liệu kỹ năng." asChips />
                 <ProfileSection icon={<GraduationCap size={16} />} title="Học vấn" items={education} emptyText="Chưa có dữ liệu học vấn." />
                 <ProfileSection icon={<Briefcase size={16} />} title="Kinh nghiệm & dự án" items={experience} emptyText="Chưa có dữ liệu kinh nghiệm." />
-              </>
+              </div>
             )}
           </div>
 
@@ -274,7 +277,8 @@ export default function ProfilePage() {
               </button>
             </div>
 
-            <div className="p-5">
+            {/* key: đổi tab hoặc tải xong thì nội dung hiện dần lại */}
+            <div key={loading ? "loading" : activeTab} className="animate-page-in p-5">
               {loading ? (
                 <div className="space-y-3">
                   <JobCardSkeleton />
@@ -286,7 +290,7 @@ export default function ProfilePage() {
                     icon={<FileText size={24} />}
                     title="Bạn chưa có CV nào"
                     description="Tải CV lên để ứng tuyển nhanh và nhận gợi ý việc làm phù hợp với kỹ năng của bạn."
-                    action={<Button icon={<Plus size={16} />} onClick={() => setUploadModalOpen(true)}>Tải CV đầu tiên</Button>}
+                    action={<Button variant="cv" icon={<Plus size={16} />} onClick={() => setUploadModalOpen(true)}>Thả CV đầu tiên</Button>}
                   />
                 ) : (
                   <ul className="divide-y divide-slate-100">
@@ -325,7 +329,7 @@ export default function ProfilePage() {
                             )}
                             <button
                               type="button"
-                              onClick={() => handleDeleteCV(cv.id)}
+                              onClick={() => { setDeleteId(cv.id); setDeleteAsking(true); }}
                               disabled={actionLoading === cv.id}
                               className="btn btn-ghost btn-sm text-red-600 hover:bg-red-50 hover:text-red-700"
                               aria-label={`Xóa CV ${cv.file_name}`}
@@ -342,7 +346,7 @@ export default function ProfilePage() {
               ) : savedJobs.length === 0 ? (
                 <EmptyState
                   icon={<Heart size={24} />}
-                  title="Chưa có việc làm đã lưu"
+                  title="Chưa lưu job nào"
                   description="Bấm biểu tượng trái tim ở tin tuyển dụng để lưu lại và xem sau."
                   action={<Link to="/jobs" className="btn btn-primary">Tìm việc làm</Link>}
                 />
@@ -361,6 +365,15 @@ export default function ProfilePage() {
       </div>
 
       {/* Tải lại khi đóng: CV phân tích lỗi cũng phải hiện trong danh sách */}
+      <ConfirmDialog
+        open={deleteAsking}
+        title="Xóa CV"
+        message="Bạn có chắc chắn muốn xóa CV này không?"
+        confirmLabel="Xóa CV"
+        onConfirm={() => deleteId && handleDeleteCV(deleteId)}
+        onClose={() => setDeleteAsking(false)}
+      />
+
       <CVUploadModal
         isOpen={uploadModalOpen}
         onClose={() => {

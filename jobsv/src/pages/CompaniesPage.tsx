@@ -65,7 +65,7 @@ export default function CompaniesPage() {
     <div className="flex-1">
       <section>
         <div className="container-page pt-6">
-          <PageBanner icon={BannerIcon} title="Danh sách công ty" className="!mb-0">
+          <PageBanner icon={BannerIcon} title="Các công ty đang chờ bạn" className="!mb-0">
           <form onSubmit={handleSubmit} className="flex max-w-xl gap-2 text-slate-900">
             <div className="relative flex-1">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -123,7 +123,7 @@ export default function CompaniesPage() {
           <>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {companies.map(c => (
-                <Link key={c.id} to={`/companies/${c.id}`} className="card card-interactive group flex gap-4 p-4">
+                <Link key={c.id} to={`/companies/${c.id}`} className="card card-interactive reveal group flex gap-4 p-4">
                   <CompanyLogo logo={c.logo} name={c.name} size="lg" />
                   <div className="min-w-0 flex-1">
                     <h3 className="line-clamp-2 font-semibold leading-snug text-slate-900 group-hover:text-primary-700">

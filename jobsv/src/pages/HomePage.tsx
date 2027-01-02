@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import HeroSearch from '../components/HeroSearch';
 import HowItWorks from '../components/HowItWorks';
 import FeaturedJobs from '../components/FeaturedJobs';
-import IndustryList from '../components/IndustryList';
+import JobMarket from '../components/JobMarket';
 import TopCompanies from '../components/TopCompanies';
 import RecentJobs from '../components/RecentJobs';
 import { QuickFilterSidebar } from '../components/HomeSections';
@@ -29,7 +29,7 @@ export default function HomePage() {
     <>
       <HeroSearch totalJobs={totalJobs} />
       <HowItWorks />
-      <IndustryList />
+      <JobMarket />
       <RecentJobs />
       <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <FeaturedJobs />

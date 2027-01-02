@@ -4,6 +4,7 @@ import { adminService, type AdminStats, type AdminUser, type UserFilters } from 
 import { ApiError } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import Badge from '../../components/ui/Badge';
+import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import EmptyState from '../../components/ui/EmptyState';
 import PageBanner from '../../components/ui/PageBanner';
 import Pagination from '../../components/ui/Pagination';
@@ -19,18 +20,19 @@ const ROLE_LABEL: Record<AdminUser['role'], string> = {
 
 function statCards(s: AdminStats): [string, number, string][] {
   return [
-    ['Người dùng', s.users, `${s.jobseekers} ứng viên · ${s.employers} nhà tuyển dụng`],
+    ['Người dùng', s.users, `${s.jobseekers} ứng viên, ${s.employers} nhà tuyển dụng`],
     ['Tài khoản bị khóa', s.locked_users, 'Không đăng nhập được'],
-    ['Công ty', s.companies, 'Trên toàn hệ thống'],
-    ['Tin còn hạn', s.open_jobs, `${s.expired_jobs} hết hạn · ${s.hidden_jobs} đã gỡ`],
-    ['Đơn ứng tuyển', s.applications, 'Tổng số đã gửi'],
-    ['CV đã tải lên', s.cvs, 'Tổng số trong hệ thống'],
+    ['Công ty', s.companies, ''],
+    ['Tin còn hạn', s.open_jobs, `${s.expired_jobs} hết hạn, ${s.hidden_jobs} đã gỡ`],
+    ['Đơn ứng tuyển', s.applications, ''],
+    ['CV đã tải lên', s.cvs, ''],
   ];
 }
 
 export default function AdminPage() {
   const toast = useToast();
   const [stats, setStats] = useState<AdminStats | null>(null);
+  const [statsError, setStatsError] = useState(false);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [total, setTotal] = useState(0);
   const [pageSize, setPageSize] = useState(20);
@@ -43,9 +45,12 @@ export default function AdminPage() {
   const loadStats = useCallback(() => {
     adminService
       .getStats()
-      .then(setStats)
-      .catch(() => toast.error('Không tải được số liệu thống kê.'));
-  }, [toast]);
+      .then(data => {
+        setStats(data);
+        setStatsError(false);
+      })
+      .catch(() => setStatsError(true));
+  }, []);
 
   useEffect(() => {
     loadStats();
@@ -76,9 +81,12 @@ export default function AdminPage() {
     setFilters(f => ({ ...f, page: 1, search: keyword.trim() }));
   }
 
+  // Giữ lại tài khoản đang hỏi để nội dung không đổi trong lúc hộp thoại đóng dần
+  const [lockTarget, setLockTarget] = useState<AdminUser | null>(null);
+  const [lockAsking, setLockAsking] = useState(false);
+
   async function toggleLock(user: AdminUser) {
     const lock = user.is_active;
-    if (lock && !window.confirm(`Khóa tài khoản ${user.email}? Người này sẽ không đăng nhập được.`)) return;
     setPendingId(user.id);
     try {
       const updated = await adminService.setUserActive(user.id, !lock);
@@ -94,19 +102,29 @@ export default function AdminPage() {
 
   return (
     <div className="container-page flex-1 py-6">
-      <PageBanner icon={ShieldCheck} title="Quản trị" subtitle="Số liệu tổng quan và quản lý người dùng" />
+      <PageBanner icon={ShieldCheck} title="Quản trị" />
 
-      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
-        {stats
-          ? statCards(stats).map(([label, value, note]) => (
-              <div key={label} className="card p-4">
-                <p className="text-sm text-slate-500">{label}</p>
-                <p className="mt-1 text-2xl font-bold text-slate-900">{value.toLocaleString('vi-VN')}</p>
-                <p className="mt-0.5 text-xs text-slate-500">{note}</p>
-              </div>
-            ))
-          : Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24 w-full" />)}
-      </div>
+      {statsError && (
+        <div role="alert" className="card mb-5 flex flex-wrap items-center justify-between gap-3 p-4">
+          <p className="text-sm text-red-600">Không tải được số liệu thống kê.</p>
+          <button type="button" className={buttonClass('secondary', 'sm')} onClick={loadStats}>
+            Thử lại
+          </button>
+        </div>
+      )}
+      {(stats || !statsError) && (
+        <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
+          {stats
+            ? statCards(stats).map(([label, value, note]) => (
+                <div key={label} className="card p-4">
+                  <p className="text-sm text-slate-500">{label}</p>
+                  <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{value.toLocaleString('vi-VN')}</p>
+                  {note && <p className="mt-0.5 text-xs text-slate-500">{note}</p>}
+                </div>
+              ))
+            : Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24 w-full" />)}
+        </div>
+      )}
 
       <div className="card p-4 sm:p-5">
         <h2 className="card-title mb-3 flex items-center gap-2">
@@ -181,15 +199,21 @@ export default function AdminPage() {
                     {!u.is_active && <Badge tone="danger">Bị khóa</Badge>}
                   </div>
                   <p className="mt-0.5 break-all text-sm text-slate-500">
-                    {u.email} · Tham gia {formatDate(u.created_at)}
+                    {u.email}
                   </p>
+                  <p className="text-sm text-slate-500">Tham gia {formatDate(u.created_at)}</p>
                 </div>
                 {u.role !== 'admin' && (
                   <button
                     type="button"
                     className={buttonClass(u.is_active ? 'danger' : 'secondary', 'sm', 'self-start sm:self-auto')}
                     disabled={pendingId === u.id}
-                    onClick={() => toggleLock(u)}
+                    onClick={() => {
+                      // Khóa thì hỏi lại, mở khóa thì làm luôn
+                      if (!u.is_active) return void toggleLock(u);
+                      setLockTarget(u);
+                      setLockAsking(true);
+                    }}
                   >
                     {u.is_active ? <Lock size={14} /> : <LockOpen size={14} />} {u.is_active ? 'Khóa' : 'Mở khóa'}
                   </button>
@@ -207,6 +231,15 @@ export default function AdminPage() {
           />
         </div>
       </div>
+
+      <ConfirmDialog
+        open={lockAsking}
+        title="Khóa tài khoản"
+        message={`Khóa tài khoản ${lockTarget?.email}? Người này sẽ không đăng nhập được.`}
+        confirmLabel="Khóa tài khoản"
+        onConfirm={() => lockTarget && toggleLock(lockTarget)}
+        onClose={() => setLockAsking(false)}
+      />
     </div>
   );
 }

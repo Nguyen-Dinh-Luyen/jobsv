@@ -1,12 +1,22 @@
 // Các hằng số và hàm dùng chung cho giao diện
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'cv';
 export type ButtonSize = 'sm' | 'md' | 'lg';
+
+// Phải viết đủ tên class: Tailwind loại bỏ class nào không xuất hiện nguyên chữ trong mã nguồn
+const VARIANT_CLASS: Record<ButtonVariant, string> = {
+  primary: 'btn-primary',
+  secondary: 'btn-secondary',
+  outline: 'btn-outline',
+  ghost: 'btn-ghost',
+  danger: 'btn-danger',
+  cv: 'btn-cv shine',
+};
 
 /** Ghép class cho button — dùng được cho cả <Link>/<a> muốn trông như button */
 export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', extra = '') {
   const sizeCls = size === 'sm' ? 'btn-sm' : size === 'lg' ? 'btn-lg' : '';
-  return ['btn', `btn-${variant}`, sizeCls, extra].filter(Boolean).join(' ');
+  return ['btn', VARIANT_CLASS[variant], sizeCls, extra].filter(Boolean).join(' ');
 }
 
 export type BadgeTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info';

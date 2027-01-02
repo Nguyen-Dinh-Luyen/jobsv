@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import Header from './components/Header';
@@ -32,11 +32,15 @@ import { useCompare } from './hooks/useCompare';
 
 function Layout({ children }: { children: React.ReactNode }) {
   const { ids } = useCompare();
+  const { pathname } = useLocation();
   return (
     // Chừa chỗ cho thanh so sánh nổi để không che footer
     <div className={`flex min-h-screen flex-col bg-slate-50 ${ids.length > 0 ? 'pb-16' : ''}`}>
       <Header />
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main className="flex flex-1 flex-col">
+        {/* key theo đường dẫn: mỗi lần sang trang khác thì chạy lại hiệu ứng hiện trang */}
+        <div key={pathname} className="flex flex-1 animate-page-in flex-col">{children}</div>
+      </main>
       <Footer />
     </div>
   );

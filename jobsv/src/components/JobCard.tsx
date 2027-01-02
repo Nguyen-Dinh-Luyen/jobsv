@@ -4,6 +4,7 @@ import { useCompare, COMPARE_MAX } from '../hooks/useCompare';
 import { useToast } from '../context/ToastContext';
 import type { Job } from '../data/jobs';
 import CompanyLogo from './ui/CompanyLogo';
+import FireIcon from './ui/FireIcon';
 import Badge from './ui/Badge';
 import MatchScore from './ui/MatchScore';
 import Skeleton from './ui/Skeleton';
@@ -31,7 +32,7 @@ export default function JobCard({ job, saved = false, savePending = false, onTog
   }
 
   return (
-    <div className="card card-interactive group relative flex animate-fade-up gap-3 overflow-hidden p-4 before:absolute before:inset-y-0 before:left-0 before:w-1 before:origin-top before:scale-y-0 before:bg-gradient-to-b before:from-primary-600 before:to-emerald-500 before:transition-transform before:duration-300 hover:before:scale-y-100 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-primary-500 sm:gap-4">
+    <div className="card card-interactive reveal group relative flex gap-3 overflow-hidden p-4 before:absolute before:inset-y-0 before:left-0 before:w-1 before:origin-top before:scale-y-0 before:bg-gradient-to-b before:from-primary-600 before:to-emerald-500 before:transition-transform before:duration-300 hover:before:scale-y-100 has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-primary-500 sm:gap-4">
       <CompanyLogo logo={job.logo} name={job.company} size="lg" />
 
       <div className="min-w-0 flex-1">
@@ -71,7 +72,7 @@ export default function JobCard({ job, saved = false, savePending = false, onTog
             ) : (
               <Badge tone="primary">Ứng tuyển trên JobsV</Badge>
             )}
-            {job.isHot ? <Badge tone="danger">Tuyển gấp</Badge> : job.isNew && <Badge tone="success">Mới</Badge>}
+            {job.isHot ? <Badge tone="danger" icon={<FireIcon />}>Tuyển gấp</Badge> : job.isNew && <Badge tone="success">Mới</Badge>}
           </div>
           {/* Tin tham khảo không nhận hồ sơ trên JobsV nên không có nút Ứng tuyển */}
           {!job.isReference && (

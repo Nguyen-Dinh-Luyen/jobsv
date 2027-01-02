@@ -3,13 +3,15 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X, ChevronDown, LogOut, User, Briefcase, Home, FileSearch, ClipboardList, Building2, Heart, LayoutDashboard, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Logo from './ui/Logo';
+import { Collapse, MenuPanel, NavMenuItem, type MenuKey } from './NavMenu';
 import Skeleton from './ui/Skeleton';
 import { buttonClass } from './ui/styles';
 
-const navLinks = [
+// menu: mục có bảng xổ xuống
+const navLinks: { label: string; href: string; icon: typeof Home; end: boolean; menu?: MenuKey }[] = [
   { label: 'Trang chủ', href: '/', icon: Home, end: true },
-  { label: 'Việc làm', href: '/jobs', icon: Briefcase, end: false },
-  { label: 'Công ty', href: '/companies', icon: Building2, end: false },
+  { label: 'Việc làm', href: '/jobs', icon: Briefcase, end: false, menu: 'jobs' },
+  { label: 'Công ty', href: '/companies', icon: Building2, end: false, menu: 'companies' },
   { label: 'Gợi ý theo CV', href: '/recommendations', icon: FileSearch, end: false },
 ];
 
@@ -48,6 +50,8 @@ function Avatar({ name, size = 'sm' }: { name: string; size?: 'sm' | 'md' }) {
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  // Mục đang mở rộng trong menu điện thoại
+  const [expanded, setExpanded] = useState<MenuKey | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -77,7 +81,8 @@ export default function Header() {
   useEffect(() => {
     setMobileOpen(false);
     setDropdownOpen(false);
-  }, [location.pathname]);
+    setExpanded(null);
+  }, [location.key]);
 
   // Click ra ngoài thì đóng dropdown
   useEffect(() => {
@@ -98,13 +103,13 @@ export default function Header() {
   }
 
   const navCls = ({ isActive }: { isActive: boolean }) =>
-    `relative flex h-16 items-center px-3 text-sm font-semibold after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-gradient-to-r after:from-primary-600 after:to-cyan-500 after:transition-transform after:duration-300 ${
-      isActive ? 'text-primary-700 after:scale-x-100' : 'text-slate-700 after:scale-x-0 hover:text-primary-700 hover:after:scale-x-100'
+    `group relative flex h-16 items-center px-3 text-sm font-semibold transition-colors ${
+      isActive ? 'text-primary-700' : 'text-slate-700 hover:text-primary-700'
     }`;
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b border-slate-200 bg-white transition-shadow duration-200 ${
+      className={`sticky top-0 z-40 border-b border-slate-200 bg-white transition-[background-color,box-shadow] duration-300 hover:bg-slate-100 ${
         scrolled ? 'shadow-soft-md' : ''
       }`}
     >
@@ -112,11 +117,15 @@ export default function Header() {
         <div className="flex items-center gap-8">
           <Logo />
           <nav className="hidden items-stretch gap-1 md:flex">
-            {navLinks.map(({ label, href, end }) => (
-              <NavLink key={href} to={href} end={end} className={navCls}>
-                {label}
-              </NavLink>
-            ))}
+            {navLinks.map(({ label, href, end, menu }) =>
+              menu ? (
+                <NavMenuItem key={href} menu={menu} label={label} href={href} className={navCls} />
+              ) : (
+                <NavLink key={href} to={href} end={end} className={navCls}>
+                  {label}
+                </NavLink>
+              ),
+            )}
           </nav>
         </div>
 
@@ -136,8 +145,11 @@ export default function Header() {
                 <span className="max-w-[8rem] truncate">{user.name}</span>
                 <ChevronDown size={14} className={`text-slate-400 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
               </button>
-              {dropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-soft-lg">
+                <div
+                  className={`absolute right-0 top-full mt-2 w-60 origin-top-right overflow-hidden rounded-md border border-slate-200 bg-white py-1 shadow-soft-lg transition-[opacity,transform,visibility] duration-[400ms] ease-out ${
+                    dropdownOpen ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-4 scale-90 opacity-0'
+                  }`}
+                >
                   <div className="border-b border-slate-100 px-4 py-3">
                     <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
                     <p className="truncate text-xs text-slate-500">{user.email}</p>
@@ -146,7 +158,7 @@ export default function Header() {
                     <Link
                       key={href}
                       to={href}
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"
+                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 transition-colors hover:bg-primary-200 hover:text-primary-950 hover:[-webkit-text-stroke:0.6px_currentColor]"
                     >
                       <Icon size={16} className="text-slate-400" /> {label}
                     </Link>
@@ -159,7 +171,6 @@ export default function Header() {
                     <LogOut size={16} /> Đăng xuất
                   </button>
                 </div>
-              )}
             </div>
           ) : (
             <>
@@ -186,23 +197,45 @@ export default function Header() {
       </div>
 
       {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white md:hidden">
+      <div className="md:hidden">
+        <Collapse open={mobileOpen}>
+        <div className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-slate-200 bg-white">
           <nav className="container-page space-y-1 py-3">
-            {navLinks.map(({ label, href, icon: Icon, end }) => (
-              <NavLink
-                key={href}
-                to={href}
-                end={end}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
-                    isActive ? 'bg-primary-50 text-primary-700' : 'text-slate-700 hover:bg-slate-50'
-                  }`
-                }
-              >
-                <Icon size={18} className="text-slate-400" />
-                {label}
-              </NavLink>
+            {navLinks.map(({ label, href, icon: Icon, end, menu }) => (
+              <div key={href}>
+                <div className="flex items-center gap-1">
+                  <NavLink
+                    to={href}
+                    end={end}
+                    className={({ isActive }) =>
+                      `flex flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
+                        isActive ? 'bg-primary-50 text-primary-700' : 'text-slate-700 hover:bg-slate-50'
+                      }`
+                    }
+                  >
+                    <Icon size={18} className="text-slate-400" />
+                    {label}
+                  </NavLink>
+                  {menu && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-icon"
+                      onClick={() => setExpanded(expanded === menu ? null : menu)}
+                      aria-expanded={expanded === menu}
+                      aria-label={`Mở thêm mục ${label}`}
+                    >
+                      <ChevronDown size={18} className={`transition-transform ${expanded === menu ? 'rotate-180' : ''}`} />
+                    </button>
+                  )}
+                </div>
+                {menu && (
+                  <Collapse open={expanded === menu}>
+                    <div className="ml-3 border-l border-slate-100 py-2 pl-3">
+                      <MenuPanel menu={menu} wide={false} />
+                    </div>
+                  </Collapse>
+                )}
+              </div>
             ))}
           </nav>
           <div className="container-page border-t border-slate-100 py-4">
@@ -248,7 +281,8 @@ export default function Header() {
             )}
           </div>
         </div>
-      )}
+        </Collapse>
+      </div>
     </header>
   );
 }

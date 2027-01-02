@@ -299,8 +299,8 @@ export default function RecommendationsPage() {
     <div className="container-page flex-1 py-4 lg:py-6">
       <PageBanner
         icon={BannerIcon}
-        title="Việc làm gợi ý theo CV"
-        subtitle={<p className="hidden sm:block">Xem việc nào hợp với CV của bạn, vì sao hợp và còn thiếu kỹ năng gì.</p>}
+        title="Job hợp gu theo CV"
+        subtitle={<p className="hidden sm:block">Job nào hợp, hợp vì sao, còn thiếu kỹ năng gì: xem hết ở đây.</p>}
         className="!mb-3 !py-3 sm:!py-6 lg:!mb-5"
       />
 
@@ -317,9 +317,9 @@ export default function RecommendationsPage() {
         <div className="card">
           <EmptyState
             icon={<FileText size={24} />}
-            title="Bạn chưa có CV nào"
+            title="Bạn chưa thả CV nào"
             description="Tải CV lên (PDF hoặc DOCX) để hệ thống phân tích và gợi ý các việc làm phù hợp."
-            action={<Button icon={<Plus size={16} />} onClick={() => setUploadOpen(true)}>Tải CV lên</Button>}
+            action={<Button variant="cv" size="lg" icon={<Plus size={16} />} onClick={() => setUploadOpen(true)}>Thả CV, xem job hợp gu</Button>}
           />
         </div>
       ) : (

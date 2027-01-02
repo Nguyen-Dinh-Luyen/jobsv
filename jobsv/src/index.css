@@ -5,6 +5,20 @@
 @tailwind utilities;
 
 @layer base {
+  /* Bảng màu xanh ngọc → xanh lá, dùng cho toàn trang */
+  :root {
+    --p-50: 240 253 250;
+    --p-100: 204 251 241;
+    --p-200: 153 246 228;
+    --p-300: 94 234 212;
+    --p-400: 45 212 191;
+    --p-500: 20 184 166;
+    --p-600: 15 118 110;
+    --p-700: 17 94 89;
+    --p-800: 17 94 89;
+    --p-900: 19 78 74;
+    --p-950: 4 47 46;
+  }
   *, *::before, *::after {
     box-sizing: border-box;
   }
@@ -130,7 +144,7 @@
   }
   .section-title::after {
     content: '';
-    @apply mt-1.5 block h-1 w-14 rounded-full bg-gradient-to-r from-primary-600 via-cyan-500 to-emerald-500;
+    @apply mt-1.5 block h-1 w-14 rounded-full bg-gradient-to-r from-primary-600 via-emerald-500 to-lime-400;
   }
 
   /* ── Banner màu đầu trang ──────────────────────────────────────────────── */
@@ -139,6 +153,17 @@
   }
   .chip-banner {
     @apply border-white/40 bg-white/10 text-white hover:bg-white hover:text-primary-800;
+  }
+
+  /* Nền chuyển màu chậm cho banner */
+  .banner {
+    @apply animate-gradient bg-gradient-to-br from-teal-800 via-emerald-700 to-teal-600;
+    background-size: 220% 220%;
+  }
+
+  /* Nút gợi ý theo CV: vàng ấm, viền sáng nhấp nháy chậm */
+  .btn-cv {
+    @apply animate-glow bg-gradient-to-r from-amber-300 to-yellow-300 font-bold text-teal-950 hover:from-amber-400 hover:to-yellow-400;
   }
 
   /* Vệt sáng lướt qua nút khi rê chuột */

@@ -7,6 +7,8 @@ interface ToastItem {
   id: number;
   type: ToastType;
   message: string;
+  /** Đang chạy hiệu ứng đóng */
+  leaving?: boolean;
 }
 
 interface ToastApi {
@@ -31,7 +33,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const nextId = useRef(1);
 
   const dismiss = useCallback((id: number) => {
-    setToasts(list => list.filter(t => t.id !== id));
+    setToasts(list => list.map(t => (t.id === id ? { ...t, leaving: true } : t)));
+    window.setTimeout(() => setToasts(list => list.filter(t => t.id !== id)), 200);
   }, []);
 
   const push = useCallback(
@@ -63,14 +66,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           return (
             <div
               key={t.id}
-              className="pointer-events-auto flex w-full max-w-sm animate-toast-in items-start gap-3 rounded-md border border-slate-200 bg-white p-3.5 shadow-soft-lg"
+              className={`pointer-events-auto flex w-full max-w-sm ${t.leaving ? 'animate-toast-out' : 'animate-toast-in'} items-start gap-3 rounded-md border border-slate-200 bg-white p-3.5 shadow-soft-lg transition-shadow hover:border-primary-300`}
             >
               <Icon size={18} className={`mt-0.5 shrink-0 ${cls}`} />
-              <p className="flex-1 text-sm text-slate-700">{t.message}</p>
+              <p className="flex-1 text-sm font-medium text-slate-800">{t.message}</p>
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
-                className="-m-1 rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-600"
+                className="-m-1 rounded-md p-1 text-slate-500 transition-colors hover:bg-primary-100 hover:text-primary-900"
                 aria-label="Đóng thông báo"
               >
                 <X size={14} />

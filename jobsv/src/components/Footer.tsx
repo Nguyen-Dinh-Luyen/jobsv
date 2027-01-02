@@ -45,7 +45,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-slate-900">
-      <div className="h-1 bg-gradient-to-r from-primary-600 via-cyan-500 to-orange-500" aria-hidden="true" />
+      <div className="h-1 bg-gradient-to-r from-primary-600 via-emerald-500 to-orange-500" aria-hidden="true" />
       <div className="container-page py-10">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
           <div className="sm:col-span-2">

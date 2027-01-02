@@ -3,7 +3,7 @@ import { getMatchTier, MATCH_TIER_LABEL, type MatchTier } from './styles';
 
 const TIER_STYLE: Record<MatchTier, { bar: string; text: string }> = {
   high: { bar: 'bg-gradient-to-r from-teal-500 to-emerald-500', text: 'text-emerald-700' },
-  medium: { bar: 'bg-gradient-to-r from-primary-600 to-cyan-500', text: 'text-primary-700' },
+  medium: { bar: 'bg-gradient-to-r from-primary-600 to-emerald-500', text: 'text-primary-700' },
   low: { bar: 'bg-gradient-to-r from-orange-500 to-amber-400', text: 'text-amber-700' },
 };
 
